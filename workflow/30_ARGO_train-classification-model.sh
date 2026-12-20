@@ -13,14 +13,14 @@
 # into its run folder on the Argo volume (paths.argo_train_full_run_folder,
 # argo_train_yuba_run_folder or argo_train_full_l4_run_folder), then submits the workflow with
 # those files' paths as the pods see them. The run folder's name (train-full, train-yuba or
-# train-full-l4) is the run name, also used for the model's folder on S3 and in
-# 4_argo-outputs-model-training-and-eval/0_train/.
+# train-full-l4) is the run name, also used for the model's folder on S3.
 #
 # Inputs copied to the run folder:
 #   - the training DATASETS_FILE written by 14_make-train-eval-datasets-files.py
 #   - the CLASS_REMAPPING_FILE for the run's class level, written by 13_make-class-remapping-files.py
 #   - the species model config
-# Outputs: the trained model's weights, config and logs, uploaded by the workflow to S3.
+# Outputs: the trained model's weights, config and logs, uploaded by the workflow to S3. They stay
+# there: 40_ARGO_evaluate-classification-model.sh downloads the model from S3 itself.
 #
 # Run from any folder, in a Python environment with this repo installed (`pip install -e .`).
 # For an identical rerun, use `argo resubmit` or `argo retry` on the earlier workflow instead; the

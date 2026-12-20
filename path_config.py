@@ -6,7 +6,8 @@ project data tree are built from data_root_folder, so changing it moves them all
 
 From a shell script, print a path with
     python -m path_config <name>
-or, for a path under argo_input_host_folder, the same path as the Argo pods see it with
+or, for a path under argo_input_host_folder or argo_output_host_folder, the same path as the Argo
+pods see it with
     python -m path_config --pod <name>
 """
 
@@ -40,13 +41,11 @@ class Paths:
     # Holds only a README: the data prep workflow's outputs (chips and matched trees) are on S3, at
     # training_data_remote_folder
     argo_outputs_data_prep_folder: Path = Path(data_root_folder, "3_argo-outputs-data-prep")
-    # Outputs of the training and evaluation workflows, copied back from S3 and the Argo volume.
-    # One subfolder per run, named like the Argo run folders below (e.g. train-full, eval-full).
-    argo_outputs_training_and_eval_folder: Path = Path(
-        data_root_folder, "4_argo-outputs-model-training-and-eval"
-    )
-    trained_models_folder: Path = Path(argo_outputs_training_and_eval_folder, "0_train")
-    eval_results_folder: Path = Path(argo_outputs_training_and_eval_folder, "1_eval")
+    # Outputs of the evaluation workflow, copied from the Argo volume by
+    # 41_copy-eval-results.sh. One subfolder per run, named like the Argo run folders below (e.g.
+    # eval-full). The training workflow's outputs (model weights, config and logs) stay on S3, where
+    # 40_ARGO_evaluate-classification-model.sh downloads the model from.
+    eval_results_folder: Path = Path(data_root_folder, "4_argo-outputs-model-eval")
     # Tables and figures computed from the evaluation results
     eval_summaries_folder: Path = Path(data_root_folder, "5_eval-summaries")
 
@@ -197,21 +196,36 @@ class Paths:
     argo_train_full_l4_run_folder: Path = Path(argo_project_input_folder, "train-full-l4")
     argo_eval_full_l4_run_folder: Path = Path(argo_project_input_folder, "eval-full-l4")
 
+    # The evaluation workflow writes its results to the Argo volume, under the RESULTS_FOLDER
+    # parameter. Each eval run gets its own results folder here, inside which the workflow makes
+    # one subfolder per workflow (named by Argo, e.g. evaluate-classification-model-abc12), so
+    # reruns don't overwrite each other. Inside the pods, the same folder is at
+    # argo_output_pod_folder.
+    argo_output_host_folder: Path = Path("/ofo-share/argo-data/argo-output")
+    argo_output_pod_folder: Path = Path("/data/argo-output")
+    argo_project_output_folder: Path = Path(argo_output_host_folder, "species-prediction-2")
+    argo_eval_full_results_folder: Path = Path(argo_project_output_folder, "eval-full")
+    argo_eval_yuba_results_folder: Path = Path(argo_project_output_folder, "eval-yuba")
+    argo_eval_full_l4_results_folder: Path = Path(argo_project_output_folder, "eval-full-l4")
+
 
 paths = Paths()
 
 
 def to_pod_path(host_path: Path) -> Path:
-    """Convert a path under argo_input_host_folder to the same path as the Argo pods see it."""
+    """Convert a path under argo_input_host_folder or argo_output_host_folder to the same path as
+    the Argo pods see it."""
     host_path = Path(host_path)
-    try:
-        relative = host_path.relative_to(paths.argo_input_host_folder)
-    except ValueError:
-        raise ValueError(
-            f"{host_path} is not under argo_input_host_folder "
-            f"({paths.argo_input_host_folder}), so the Argo pods can't read it"
-        )
-    return Path(paths.argo_input_pod_folder, relative)
+    for host_root, pod_root in [
+        (paths.argo_input_host_folder, paths.argo_input_pod_folder),
+        (paths.argo_output_host_folder, paths.argo_output_pod_folder),
+    ]:
+        if host_path.is_relative_to(host_root):
+            return Path(pod_root, host_path.relative_to(host_root))
+    raise ValueError(
+        f"{host_path} is not under argo_input_host_folder ({paths.argo_input_host_folder}) or "
+        f"argo_output_host_folder ({paths.argo_output_host_folder}), so the Argo pods can't see it"
+    )
 
 
 if __name__ == "__main__":

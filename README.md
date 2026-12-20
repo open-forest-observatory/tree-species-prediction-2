@@ -15,13 +15,13 @@ The `-e` (editable) flag means edits to `path_config.py` take effect immediately
 Check the setup from any folder with `python -m path_config data_root_folder`, which prints the data folder.
 
 Other tools that must be configured, not installed by pip:
-- `rclone`, with a `js2s3:` remote for the OFO S3 bucket (`06`, `11`, `40`)
+- `rclone`, with a `js2s3:` remote for the OFO S3 bucket (`06`, `11`, `40`). `41` also uses it, for a local copy.
 - the `argo` CLI and access to the Argo cluster (`10`, `30`, `40`)
 - R, with the packages loaded at the top of `90_PLACEHOLDER_make-plot-map.R`, plus `rnaturalearthhires` (from `https://ropensci.r-universe.dev`), which `ne_states()` needs. `ceramic` downloads the basemap from Mapbox, which needs a token in `MAPBOX_API_KEY`.
 
 To change a path, edit it in `path_config.py`. The paths in the data tree are built from `data_root_folder`, so changing it moves them all.
 
-Shell scripts get paths from `path_config.py` with `python -m path_config <name>`. For a path under the Argo input folder, `python -m path_config --pod <name>` gives the same path as the Argo pods see it.
+Shell scripts get paths from `path_config.py` with `python -m path_config <name>`. For a path under the Argo input or output folder, `python -m path_config --pod <name>` gives the same path as the Argo pods see it.
 
 ## Data
 This repo holds code only. All data is under `/ofo-share/project-data/species-prediction-project_2/`, in numbered folders that follow the flow of the work. The paths of every file are set in `path_config.py`.
@@ -31,13 +31,13 @@ This repo holds code only. All data is under `/ofo-share/project-data/species-pr
 1_data-prep-intermediate/                 # files written by scripts and read by later scripts
 2_argo-inputs-generated/                  # files written by scripts for the Argo workflows
 3_argo-outputs-data-prep/                 # README only: the data prep outputs are on S3 (below)
-4_argo-outputs-model-training-and-eval/   # training and evaluation outputs, one subfolder per run
-  0_train/<run-name>/                     #   model weights, config and logs, copied from S3
-  1_eval/<run-name>/                      #   evaluation results, copied from the Argo volume
+4_argo-outputs-model-eval/                # evaluation results, one subfolder per run, copied from the Argo volume by `41`
 5_eval-summaries/                         # tables and figures computed from the evaluation results
 ```
 
-Argo inputs written by scripts are in `2_argo-inputs-generated/`. Argo inputs maintained by hand, such as the model configs, are in `0_inputs-provided/`. The Argo pods can't read this tree, so before each run its input files are copied into a run folder under `/ofo-share/argo-data/argo-input/species-prediction-2/`.
+Argo inputs written by scripts are in `2_argo-inputs-generated/`. Argo inputs maintained by hand, such as the model configs, are in `0_inputs-provided/`. The Argo pods can't read this tree, so before each run its input files are copied into a run folder under `/ofo-share/argo-data/argo-input/species-prediction-2/`. The evaluation workflow writes its results to `/ofo-share/argo-data/argo-output/species-prediction-2/<run-name>/<workflow-name>/`; `41_copy-eval-results.sh` copies them into `4_argo-outputs-model-eval/<run-name>/`.
+
+The training workflow's outputs (model weights, config and logs) stay on S3, in the folder each training run uploads to. `40` downloads the model from there.
 
 The data prep workflow's outputs, the chips and matched trees of each `{hn}_{lo}_{plot}` dataset, are on the public S3 bucket at `ofo-public/drone/training-data_01/`. They are too large to copy into this tree. `1_data-prep-intermediate/matched-trees/` holds a copy of the matched trees, downloaded by `11_download-matched-trees.py`.
 
