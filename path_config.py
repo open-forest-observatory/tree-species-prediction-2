@@ -4,15 +4,11 @@ Paths used by the scripts in this repo.
 Import with `from path_config import paths`. To change a path, edit it here. The paths in the
 project data tree are built from data_root_folder, so changing it moves them all.
 
-From a shell script, print a path with
-    python -m path_config <name>
-or, for a path under argo_input_host_folder or argo_output_host_folder, the same path as the Argo
-pods see it with
-    python -m path_config --pod <name>
+For a path under argo_input_host_folder or argo_output_host_folder, to_pod_path() gives the same
+path as the Argo pods see it.
 """
 
-import sys
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from pathlib import Path
 
 # Root of this repo
@@ -24,9 +20,6 @@ REPO_ROOT = Path(__file__).resolve().parent
 
 @dataclass
 class Paths:
-    # NOTE: Every attribute needs a type hint, or it won't be a dataclass field and
-    # `python -m path_config` can't print it.
-
     # ===== Project data tree =====
     # All data lives under data_root_folder, in numbered folders that follow the flow of the work.
     # This path can be edited if working with a copy of the data.
@@ -42,9 +35,9 @@ class Paths:
     # training_data_remote_folder
     argo_outputs_data_prep_folder: Path = Path(data_root_folder, "3_argo-outputs-data-prep")
     # Outputs of the evaluation workflow, copied from the Argo volume by
-    # 41_copy-eval-results.sh. One subfolder per run, named like the Argo run folders below (e.g.
+    # 40c_copy-eval-results.py. One subfolder per run, named like the Argo run folders below (e.g.
     # eval-full). The training workflow's outputs (model weights, config and logs) stay on S3, where
-    # 40_ARGO_evaluate-classification-model.sh downloads the model from.
+    # 40a_stage-evaluate-classification-model-inputs.py downloads the model from.
     eval_results_folder: Path = Path(data_root_folder, "4_argo-outputs-model-eval")
     # Tables and figures computed from the evaluation results
     eval_summaries_folder: Path = Path(data_root_folder, "5_eval-summaries")
@@ -174,15 +167,19 @@ class Paths:
     # pair is at
     # {missions_remote_folder}/{hn}_{lo}/{photogrammetry_id}/ground-reference-shifts/{hn}_{lo}_{plot}_ground-reference-shift.csv
     missions_remote_folder: str = "js2s3:ofo-public/drone/mission-composites_01"
-    # Photogrammetry run whose products the multiview data prep workflow uses. Must match that
-    # workflow's PHOTOGRAMMETRY_ID parameter.
+    # Photogrammetry run whose products the multiview data prep workflow uses. Passed to that
+    # workflow as its PHOTOGRAMMETRY_ID parameter.
     photogrammetry_id: str = "photogrammetry_01"
+    # Folder the training workflow uploads each trained model to, in a subfolder named by the run
+    # (e.g. train-full). Passed to that workflow as MODEL_UPLOAD_DIR_S3.
+    # TODO: PLACEHOLDER: choose the folder. 30a refuses to run while this contains "PLACEHOLDER".
+    trained_models_remote_folder: str = "js2s3:PLACEHOLDER-bucket/PLACEHOLDER-folder"
 
     # ===== Argo run folders =====
     # The Argo pods can't read the project data folder, so each run's input files are copied into a
     # run folder under argo_input_host_folder before the run is submitted. Inside the pods, the same
     # folder is at argo_input_pod_folder, so workflow parameters must use that path (get it with
-    # `python -m path_config --pod <name>`).
+    # to_pod_path()).
     argo_input_host_folder: Path = Path("/ofo-share/argo-data/argo-input")
     argo_input_pod_folder: Path = Path("/data/argo-input")
     argo_project_input_folder: Path = Path(argo_input_host_folder, "species-prediction-2")
@@ -227,20 +224,3 @@ def to_pod_path(host_path: Path) -> Path:
         f"argo_output_host_folder ({paths.argo_output_host_folder}), so the Argo pods can't see it"
     )
 
-
-if __name__ == "__main__":
-    # Print the paths named on the command line, one per line, for use in shell scripts
-    args = sys.argv[1:]
-    pod = "--pod" in args
-    names = [a for a in args if a != "--pod"]
-    valid = {f.name for f in fields(Paths)}
-
-    if not names:
-        sys.exit("Usage: python -m path_config [--pod] <name> [<name> ...]")
-    unknown = [n for n in names if n not in valid]
-    if unknown:
-        sys.exit(f"Unknown path name(s): {unknown}. Valid names: {sorted(valid)}")
-
-    for name in names:
-        value = getattr(paths, name)
-        print(to_pod_path(value) if pod else value)

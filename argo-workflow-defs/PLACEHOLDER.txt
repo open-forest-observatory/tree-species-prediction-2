@@ -11,4 +11,4 @@ version) on Amritha's branch feature/AP/one-off-scripts of tree-species-predicti
 workflow chips both nadir and oblique images, and nothing in this pipeline limits training to nadir.
 For nadir-only runs, check whether the training and evaluation
 workflows can filter chips by flight type, add a parameter for it if not, and pass it from
-30_ARGO_train-classification-model.sh and 40_ARGO_evaluate-classification-model.sh.
+30a_stage-train-classification-model-inputs.py and 40a_stage-evaluate-classification-model-inputs.py.
