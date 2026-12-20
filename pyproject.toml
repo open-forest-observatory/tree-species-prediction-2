@@ -1,0 +1,29 @@
+# Makes this repo installable so `from path_config import paths` works from any folder, and
+# installs the Python packages the scripts in workflow/ need. Install once per environment, from the
+# repo root:
+#     pip install -e .
+# Only lower bounds are given, so this doesn't record the exact versions used for the paper's runs.
+# Record those separately (e.g. `pip freeze`) when doing the runs.
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tree-species-prediction-2"
+version = "0.1.0"
+requires-python = ">=3.9"
+dependencies = [
+    # 1.0 or later for GeoSeries.union_all (05)
+    "geopandas>=1.0",
+    # GeoPackage reader that supports reading only some columns (12, 14)
+    "pyogrio",
+    "pandas",
+    "numpy",
+    "matplotlib",
+]
+
+[tool.setuptools]
+# Only path_config.py is importable. Listing it explicitly also stops setuptools from treating the
+# workflow/ and inputs/ folders as packages.
+py-modules = ["path_config"]
