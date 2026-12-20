@@ -102,12 +102,9 @@ echo "  DATASETS_FILE:        $DATASETS_FILE_POD"
 echo "  CLASS_REMAPPING_FILE: $CLASS_REMAPPING_FILE_POD"
 echo "  model folder:         $MODEL_FOLDER_POD"
 
-# ===== PLACEHOLDER: submit the workflow =====
-# TODO: pass a nadir-only flight type parameter, if the paper's models are nadir-only (see
-# argo-workflow-defs/PLACEHOLDER.txt).
-# TODO: replace this block with the argo submit command, once the pinned copy of the workflow is in
-# argo-workflow-defs/. Take the parameter names from that YAML; those marked <...> below are
-# guesses. Something like:
+# ===== PLACEHOLDER: submit the workflow ===== TODO: replace this block with the argo submit
+# command, once the pinned copy of the workflow is in argo-workflow-defs/. Take the parameter names
+# from that YAML; those below are just examples. Something like:
 #
 #   argo submit -n argo "$(dirname "$0")/../argo-workflow-defs/evaluate-classification-model.yaml" \
 #     -p DATASETS_FILE="$DATASETS_FILE_POD" \

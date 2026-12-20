@@ -9,6 +9,6 @@ TODO: nadir-only training and evaluation. The January 2026 models were trained o
 only: FLIGHT_TYPE = "nadir" in 1_data_prep/final_corrected_full_data_mmpretrain.py (and the Yuba
 version) on Amritha's branch feature/AP/one-off-scripts of tree-species-prediction. The data prep
 workflow chips both nadir and oblique images, and nothing in this pipeline limits training to nadir.
-Confirm whether the paper's models are nadir-only. If so, check whether the training and evaluation
+For nadir-only runs, check whether the training and evaluation
 workflows can filter chips by flight type, add a parameter for it if not, and pass it from
 30_ARGO_train-classification-model.sh and 40_ARGO_evaluate-classification-model.sh.
