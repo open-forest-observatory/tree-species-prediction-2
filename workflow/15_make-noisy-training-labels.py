@@ -122,16 +122,20 @@ def choose_new_species(original_l2, present_species, focal_species, rng):
     Returns:
         The new species_code: one present in the plot and different from the original at L2,
         chosen with probability proportional to its frequency in the plot. If no species in the
-        plot qualifies, a focal species different at L2, chosen uniformly from the whole list.
+        plot qualifies, a focal species different at L2: one of the other L2 classes, each
+        equally likely, then one of that class's species codes, each equally likely.
     """
     candidates = present_species[present_species["species_code_l2"] != original_l2]
 
     if candidates.empty:
-        # If there are no other species to choose from in the plot,
-        # randomly select a new species from the overall focal species
-        # list (crosswalk), as long as it is a different L2 species.
-        fallback_species = focal_species[focal_species["species_code_l2"] != original_l2]
-        return fallback_species.sample(n=1, random_state=rng)["species_code"].item()
+        # If there are no other species to choose from in the plot, randomly select a new L2
+        # class from the other focal L2 classes (crosswalk), each equally likely, then one of its
+        # species codes. Choosing the L2 class first keeps classes with several species codes
+        # (e.g. PIPJ: PIJE, PIPJ, PIPO) from being chosen more often.
+        other_l2 = sorted(set(focal_species["species_code_l2"]) - {original_l2})
+        new_l2 = rng.choice(other_l2)
+        new_l2_species = focal_species[focal_species["species_code_l2"] == new_l2]
+        return new_l2_species.sample(n=1, random_state=rng)["species_code"].item()
 
     # Randomly select a new species, weighted by the frequencies in the plot
     return candidates.sample(n=1, weights="frequency", random_state=rng)["species_code"].item()
