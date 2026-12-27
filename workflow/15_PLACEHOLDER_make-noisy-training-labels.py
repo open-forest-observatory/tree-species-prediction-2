@@ -19,12 +19,14 @@ import tempfile
 from pathlib import Path
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 
 from path_config import paths
 
 prop_to_perturb = 0.1
-noisy_labels_version = 1  # Number in the _noisylabels-N suffix of the output files
+num_noisy_versions = 5  # Files made per dataset, with suffixes _noisylabels-1 to _noisylabels-5
+random_seed = 42
 
 
 if __name__ == "__main__":
@@ -85,49 +87,62 @@ if __name__ == "__main__":
             species_counts.rename("frequency"), left_on="species_code", right_index=True, how="left"
         )
 
-        # Randomly select 10% of the **focal species** trees to perturb, without replacement
+        # Get the number of trees to perturb: 10% of the **focal species** trees
         focal_trees = trees[trees["species_code"].isin(focal_species["species_code"])]
         num_to_perturb = round(len(focal_trees) * prop_to_perturb)
-        indices_to_perturb = focal_trees.sample(n=num_to_perturb, replace=False).index
 
-        for i in indices_to_perturb:
-            # Get the species code of the tree to perturb
-            original_species = trees.at[i, "species_code"]
+        for noisy_labels_version in range(1, num_noisy_versions + 1):
+            # Start each version from the original labels
+            noisy_trees = trees.copy()
 
-            # Get the L2 species of the tree to perturb
-            original_l2 = focal_species.loc[focal_species["species_code"] == original_species, "species_code_l2"].item()
+            # Seed by dataset and version, so that each file's labels are reproducible regardless of
+            # which other datasets are on S3. Parse filename into dataset_ids because numpy requires integers to seed the rng
+            dataset_ids = [int(x) for x in Path(gpkg).parent.name.split("_")]
+            rng = np.random.default_rng([random_seed, noisy_labels_version, *dataset_ids])
 
-            # Keep the species that are present in the plot and differ from the original at L2
-            is_present = focal_species_with_freq["frequency"] > 0
-            is_different_l2 = focal_species_with_freq["species_code_l2"] != original_l2
-            candidate_new_species = focal_species_with_freq[is_present & is_different_l2]
+            # Randomly select 10% of the **focal species** trees to perturb, without replacement
+            indices_to_perturb = focal_trees.sample(n=num_to_perturb, replace=False, random_state=rng).index
 
-            if candidate_new_species.empty:
-                # If there are no other species to choose from in the plot,
-                # randomly select a new species from the overall focal species
-                # list (crosswalk), as long as it is a different L2 species.
-                fallback_species = focal_species[focal_species["species_code_l2"] != original_l2]
-                new_species = fallback_species.sample(n=1)["species_code"].item()
-            else:
-                # Randomly select a new species, weighted by the frequencies in the plot
-                new_species = candidate_new_species.sample(n=1, weights="frequency")["species_code"].item()
+            for i in indices_to_perturb:
+                # Get the species code of the tree to perturb
+                original_species = trees.at[i, "species_code"]
 
-            # Set the new species for the tree
-            trees.at[i, "species_code"] = new_species
+                # Get the L2 species of the tree to perturb
+                original_l2 = focal_species.loc[focal_species["species_code"] == original_species, "species_code_l2"].item()
 
-        # Write to gpkg and upload with noisylabels suffix
-        noisy_gpkg = gpkg.replace(
-            "_matched-trees.gpkg", f"_matched-trees_noisylabels-{noisy_labels_version}.gpkg"
-        )
-        with tempfile.TemporaryDirectory() as temp_folder:
-            temp_file = Path(temp_folder, Path(noisy_gpkg).name)
-            trees.to_file(temp_file)
-            subprocess.run(
-                [
-                    "rclone",
-                    "copyto",
-                    str(temp_file),
-                    f"{paths.training_data_remote_folder}/{noisy_gpkg}",
-                ],
-                check=True,
+                # Keep the species that are present in the plot and differ from the original at L2
+                is_present = focal_species_with_freq["frequency"] > 0
+                is_different_l2 = focal_species_with_freq["species_code_l2"] != original_l2
+                candidate_new_species = focal_species_with_freq[is_present & is_different_l2]
+
+                if candidate_new_species.empty:
+                    # If there are no other species to choose from in the plot,
+                    # randomly select a new species from the overall focal species
+                    # list (crosswalk), as long as it is a different L2 species.
+                    fallback_species = focal_species[focal_species["species_code_l2"] != original_l2]
+                    new_species = fallback_species.sample(n=1, random_state=rng)["species_code"].item()
+                else:
+                    # Randomly select a new species, weighted by the frequencies in the plot
+                    new_species = candidate_new_species.sample(
+                        n=1, weights="frequency", random_state=rng
+                    )["species_code"].item()
+
+                # Set the new species for the tree
+                noisy_trees.at[i, "species_code"] = new_species
+
+            # Write to gpkg and upload with noisylabels suffix
+            noisy_gpkg = gpkg.replace(
+                "_matched-trees.gpkg", f"_matched-trees_noisylabels-{noisy_labels_version}.gpkg"
             )
+            with tempfile.TemporaryDirectory() as temp_folder:
+                temp_file = Path(temp_folder, Path(noisy_gpkg).name)
+                noisy_trees.to_file(temp_file)
+                subprocess.run(
+                    [
+                        "rclone",
+                        "copyto",
+                        str(temp_file),
+                        f"{paths.training_data_remote_folder}/{noisy_gpkg}",
+                    ],
+                    check=True,
+                )
