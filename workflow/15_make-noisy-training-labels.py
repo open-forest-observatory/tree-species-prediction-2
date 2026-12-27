@@ -200,7 +200,8 @@ if __name__ == "__main__":
     gpkgs = list_matched_trees_files()
     print(f"{len(gpkgs)} matched-trees files in {paths.training_data_remote_folder}")
 
-    for gpkg in gpkgs:
+    for n, gpkg in enumerate(gpkgs, start=1):
+        print(f"[{n}/{len(gpkgs)}] {gpkg}")
         dataset_id = Path(gpkg).parent.name
         trees = download_gpkg(gpkg)
 
