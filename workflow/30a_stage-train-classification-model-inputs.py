@@ -26,58 +26,44 @@ For an identical rerun, use `argo resubmit` or `argo retry` on the earlier workf
 inputs don't need copying again.
 """
 
-import sys
-
-from argo_utils import s3_path, stage_inputs, workflow_uses_param, write_params_file
+from argo_utils import s3_path, stage_inputs, write_params_file
 from path_config import paths
-from run_tables import CLASS_REMAPPINGS, LABELS, TRAIN_DATASETS, load_train_runs
+from run_tables import (
+    CLASS_REMAPPING_FILES,
+    LABELS_FILE_SUFFIXES,
+    TRAIN_DATASETS_FILES,
+    load_train_runs,
+)
 
 RUNS = load_train_runs()
 
-WORKFLOW_FILE_NAME = "train-classification-model.yaml"
-LABELS_PARAM = "MATCHED_TREES_FILE_SUFFIX"
-
-if "PLACEHOLDER" in paths.trained_models_remote_folder:
-    sys.exit("Set paths.trained_models_remote_folder in path_config.py first.")
-
 staged = []
-skipped = {}  # run name: reason
 
 for name, run in RUNS.items():
     print(f"\n----- {name} -----")
     run_folder = paths.argo_train_run_folder(name)
-    datasets_file = TRAIN_DATASETS[run["train_datasets"]]
-    remapping_file = CLASS_REMAPPINGS[run["class_level"]]
-    pod = stage_inputs(
+    datasets_file = TRAIN_DATASETS_FILES[run["train_datasets"]]
+    remapping_file = CLASS_REMAPPING_FILES[run["class_level"]]
+    labels_file_suffix = LABELS_FILE_SUFFIXES[run["labels"]]
+
+    pod_paths = stage_inputs(
         run_folder, [datasets_file, remapping_file, paths.species_model_config_file]
     )
 
-    # stage_inputs() deleted the run's old parameter file, so 30b can't submit a run skipped here
-    if run["labels"] != "original" and not workflow_uses_param(WORKFLOW_FILE_NAME, LABELS_PARAM):
-        skipped[name] = (
-            f"uses {run['labels']} labels, which needs a {LABELS_PARAM} parameter in "
-            f"argo-workflow-defs/{WORKFLOW_FILE_NAME}"
-        )
-        continue
-
     # Parameter names from train-classification-model.yaml in ofo-argo (origin/main, 2026-12-20).
-    # TODO: check them against the pinned copy once it is in argo-workflow-defs/.
     write_params_file(
         run_folder,
         {
-            "DATASETS_FILE": pod[datasets_file],
-            "CLASS_REMAPPING_FILE": pod[remapping_file],
-            "MODEL_CONFIG_PATH": pod[paths.species_model_config_file],
+            "DATASETS_FILE": pod_paths[datasets_file],
+            "CLASS_REMAPPING_FILE": pod_paths[remapping_file],
+            "MODEL_CONFIG_PATH": pod_paths[paths.species_model_config_file],
             "TRAINING_DATA_PATH_S3": s3_path(paths.training_data_remote_folder),
             "MODEL_UPLOAD_DIR_S3": (
                 f"{s3_path(paths.trained_models_remote_folder)}/{run_folder.name}"
             ),
-            # Always set, so that which labels a run uses never depends on a default in the workflow
-            LABELS_PARAM: LABELS[run["labels"]],
+            "MATCHED_TREES_FILE_SUFFIX": LABELS_FILE_SUFFIXES[run["labels"]],
         },
     )
     staged.append(name)
 
 print(f"\nReady to submit with 30b: {', '.join(staged) or 'none'}")
-for name, reason in skipped.items():
-    print(f"Skipped {name}: {reason}")

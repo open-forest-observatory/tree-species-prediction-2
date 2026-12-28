@@ -26,21 +26,21 @@ import pandas as pd
 from path_config import N_NOISY_LABELS_VERSIONS, N_TRAIN_SUBSETS, paths
 
 # The values allowed in each column, and what each stands for
-TRAIN_DATASETS = {
+TRAIN_DATASETS_FILES = {
     "full": paths.train_datasets_file,
     "yuba": paths.train_datasets_yuba_file,
     **{f"subset-{i}": paths.train_datasets_subset_file(i) for i in range(1, N_TRAIN_SUBSETS + 1)},
 }
-EVAL_DATASETS = {
+EVAL_DATASETS_FILES = {
     "full": paths.eval_datasets_file,
     "yuba": paths.eval_datasets_yuba_file,
 }
-CLASS_REMAPPINGS = {
+CLASS_REMAPPING_FILES = {
     "l2": paths.class_remapping_l2_file,
     "l4": paths.class_remapping_l4_file,
 }
 # End of the matched trees' file names, after {dataset}
-LABELS = {
+LABELS_FILE_SUFFIXES = {
     "original": "_matched-trees.gpkg",
     **{
         f"noisylabels-{i}": paths.noisy_labels_file_suffix(i)
@@ -91,7 +91,11 @@ def load_train_runs():
     return _load_table(
         paths.train_runs_file,
         "train_run",
-        {"train_datasets": TRAIN_DATASETS, "class_level": CLASS_REMAPPINGS, "labels": LABELS},
+        {
+            "train_datasets": TRAIN_DATASETS_FILES,
+            "class_level": CLASS_REMAPPING_FILES,
+            "labels": LABELS_FILE_SUFFIXES,
+        },
     )
 
 
@@ -106,8 +110,8 @@ def load_eval_runs():
         "eval_run",
         {
             "train_run": train_runs,
-            "eval_datasets": EVAL_DATASETS,
-            "class_level": CLASS_REMAPPINGS,
+            "eval_datasets": EVAL_DATASETS_FILES,
+            "class_level": CLASS_REMAPPING_FILES,
         },
     )
     for name, run in runs.items():

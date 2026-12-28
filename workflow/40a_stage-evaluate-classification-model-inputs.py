@@ -42,7 +42,7 @@ import sys
 
 from argo_utils import stage_inputs, workflow_uses_param, write_params_file
 from path_config import paths, to_pod_path
-from run_tables import CLASS_REMAPPINGS, EVAL_DATASETS, load_eval_runs
+from run_tables import CLASS_REMAPPING_FILES, EVAL_DATASETS_FILES, load_eval_runs
 
 RUNS = load_eval_runs()
 
@@ -74,8 +74,8 @@ skipped = {}  # run name: reason
 for name, run in RUNS.items():
     print(f"\n----- {name} -----")
     run_folder = paths.argo_eval_run_folder(name)
-    datasets_file = EVAL_DATASETS[run["eval_datasets"]]
-    remapping_file = CLASS_REMAPPINGS[run["class_level"]]
+    datasets_file = EVAL_DATASETS_FILES[run["eval_datasets"]]
+    remapping_file = CLASS_REMAPPING_FILES[run["class_level"]]
     # Also deletes the run's old parameter file, so 40b can't submit a run that is skipped below
     pod = stage_inputs(run_folder, [datasets_file, remapping_file])
 

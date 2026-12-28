@@ -200,8 +200,7 @@ class Paths:
     photogrammetry_id: str = "photogrammetry_01"
     # Folder the training workflow uploads each trained model to, in a subfolder named by the run
     # (e.g. train-full). Passed to that workflow as MODEL_UPLOAD_DIR_S3.
-    # TODO: PLACEHOLDER: choose the folder. 30a refuses to run while this contains "PLACEHOLDER".
-    trained_models_remote_folder: str = "js2s3:PLACEHOLDER-bucket/PLACEHOLDER-folder"
+    trained_models_remote_folder: str = "js2s3:ofo-internal/species-project-2-cv-model-weights"
 
     # ===== Argo run folders =====
     # The Argo pods can't read the project data folder, so each run's input files are copied into a
