@@ -216,8 +216,10 @@ class Paths:
     argo_input_pod_folder: Path = Path("/data/argo-input/species-prediction-2")
     # For submitting runs from a local machine that can't read the Argo volume: the staging steps print
     # a command that copies the parameter files from this VM to a folder on the local machine.
-    # vm_ssh_host is the VM's name or alias in the local machine's ssh config, with user@ if needed.
-    vm_ssh_host: str = "derek-1129"
+    # The host is left as a placeholder, to fill in when running the command. It must be an IP address
+    # or full host name: rclone doesn't read aliases from the ssh config.
+    vm_ssh_user: str = "exouser"
+    vm_ssh_host: str = "<VM_IP>"
     local_params_folder: str = "~/tmp/species-prediction-2/argo-parameter-files"
     # One folder per run. Rerunning the same run overwrites its files.
     argo_data_prep_run_folder: Path = Path(argo_input_host_folder, "data-prep")

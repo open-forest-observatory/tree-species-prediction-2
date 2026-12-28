@@ -97,12 +97,15 @@ def print_submit_commands(workflow_file_name, run_folders):
 
     # The copy keeps one subfolder per run, since the parameter files all have the same name. It takes
     # those of every staged run, including other steps', and nothing else in the run folders.
+    # The connection is given in the command, so it needs no rclone remote for this VM. rclone gets the
+    # ssh key from the local machine's ssh-agent.
     local_folder = paths.local_params_folder
     print("\n===== To submit from your local machine =====")
     print("\nFirst copy the parameter files there (again after each rerun of this script):\n")
     print(
-        f"mkdir -p {local_folder} && rsync -rt --include='/*/' --include='/*/{PARAMS_FILE_NAME}' "
-        f"--exclude='*' {paths.vm_ssh_host}:{paths.argo_input_host_folder}/ {local_folder}/"
+        f"rclone copy --include '/*/{PARAMS_FILE_NAME}' "
+        f"':sftp,host={paths.vm_ssh_host},user={paths.vm_ssh_user}:{paths.argo_input_host_folder}' "
+        f"{local_folder}"
     )
     print("\nThen submit, from the root of your local clone of this repo:\n")
     for run_folder in run_folders:
