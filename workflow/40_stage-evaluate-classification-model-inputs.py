@@ -29,7 +29,10 @@ the run's results folder on the Argo volume and in 4_argo-outputs-model-eval/.
 
 Inputs copied to each run folder:
   - the eval DATASETS_FILE written by 14_make-train-eval-datasets-files.py
-  - the class remapping file for the run's class level, written by 13_make-class-remapping-files.py
+  - the class remapping file from the reference species codes to the run's class level, written by
+    13_make-class-remapping-files.py
+  - if the run scores the model at coarser classes than it predicts, the class remapping file from
+    the model's classes to those (e.g. l2 to l4), also written by 13
   - the trained model's weights and config, from S3
 Outputs: each run folder's inputs and parameter file. The workflow writes its results to the run's
 results folder on the Argo volume (paths.argo_eval_results_folder), under
@@ -48,7 +51,12 @@ from utils.argo_utils import (
     submit_command,
     write_params_file,
 )
-from utils.run_tables import CLASS_REMAPPING_FILES, EVAL_DATASETS_FILES, load_eval_runs
+from utils.run_tables import (
+    EVAL_DATASETS_FILES,
+    PREDICTION_REMAPPING_FILES,
+    REFERENCE_REMAPPING_FILES,
+    load_eval_runs,
+)
 
 from path_config import paths, to_pod_path
 
@@ -78,12 +86,18 @@ for run_name, run_config in RUNS.items():
     print(f"\n----- {run_name} -----")
     run_folder = paths.argo_eval_run_folder(run_name)
     datasets_file = EVAL_DATASETS_FILES[run_config["eval_datasets"]]
-    remapping_file = CLASS_REMAPPING_FILES[run_config["eval_class_level"]]
+    reference_remapping_file = REFERENCE_REMAPPING_FILES[run_config["eval_class_level"]]
+    remap_predictions = run_config["eval_class_level"] != run_config["train_class_level"]
 
     # Copy the inputs to the run folder, and get the copies' paths as the pods see them
     prepare_run_folder(run_folder)
     datasets_file_pod = stage_input(datasets_file, run_folder)
-    remapping_file_pod = stage_input(remapping_file, run_folder)
+    reference_remapping_file_pod = stage_input(reference_remapping_file, run_folder)
+    if remap_predictions:
+        prediction_remapping_file = PREDICTION_REMAPPING_FILES[
+            run_config["train_class_level"], run_config["eval_class_level"]
+        ]
+        prediction_remapping_file_pod = stage_input(prediction_remapping_file, run_folder)
 
     # The workflow takes one weights file and one config file, so the model's S3 folder must hold
     # exactly one of each.
@@ -121,17 +135,13 @@ for run_name, run_config in RUNS.items():
     # parameters left at their defaults (e.g. MISSION_TYPE, FILTER_DEAD_TREES).
     params = {
         "DATASETS_FILE": datasets_file_pod,
-        "REFERENCE_CLASS_REMAPPING_FILE": remapping_file_pod,
+        "REFERENCE_CLASS_REMAPPING_FILE": reference_remapping_file_pod,
         "MODEL_PATH": to_pod_path(model_folder / weights[0]),
         "MODEL_CONFIG_PATH": to_pod_path(model_folder / configs[0]),
         "RESULTS_FOLDER": to_pod_path(paths.argo_eval_results_folder(run_name)),
     }
-    remap_predictions = run_config["eval_class_level"] != run_config["train_class_level"]
     if remap_predictions:
-        # The same file maps both the reference labels and the l2 predictions to l4, because the l2
-        # class names are themselves species codes in it. Not set for other runs: l4 class names
-        # aren't in the file, so an l4 model's predictions would all be dropped.
-        params["PREDICTION_CLASS_REMAPPING_FILE"] = remapping_file_pod
+        params["PREDICTION_CLASS_REMAPPING_FILE"] = prediction_remapping_file_pod
     write_params_file(run_folder, params)
     staged.append(run_name)
     submit_commands.append(submit_command(WORKFLOW_FILE_NAME, run_folder))

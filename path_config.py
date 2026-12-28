@@ -145,15 +145,20 @@ class Paths:
         argo_inputs_generated_folder, "data-prep-datasets.txt"
     )
     # Outputs of 13_make-class-remapping-files.py: the class remapping files for the training and
-    # evaluation workflows, one per class level. Each maps the species_codes kept (those primary at
-    # l2, the level 12 balances the split on) to their lumped class at that level; species left out
-    # are dropped by those workflows. Both files keep the same species, so l2 and l4 models are
-    # trained and evaluated on the same trees.
-    class_remapping_l2_file: Path = Path(
-        argo_inputs_generated_folder, "class-remapping_l2.json"
+    # evaluation workflows.
+    # The reference-to-l2 and -l4 files map the species_codes kept (those primary at l2, the level 12
+    # balances the split on) to their lumped class at that level; species left out are dropped by
+    # those workflows. Both files keep the same species, so l2 and l4 models are trained and
+    # evaluated on the same trees.
+    class_remapping_reference_to_l2_file: Path = Path(
+        argo_inputs_generated_folder, "class-remapping_reference-to-l2.json"
     )
-    class_remapping_l4_file: Path = Path(
-        argo_inputs_generated_folder, "class-remapping_l4.json"
+    class_remapping_reference_to_l4_file: Path = Path(
+        argo_inputs_generated_folder, "class-remapping_reference-to-l4.json"
+    )
+    # Maps the l2 classes to l4 classes, to score an l2 model's predictions at l4
+    class_remapping_l2_to_l4_file: Path = Path(
+        argo_inputs_generated_folder, "class-remapping_l2-to-l4.json"
     )
     # Outputs of 14_make-train-eval-datasets-files.py: the DATASETS_FILE for the training workflow
     # ("{hn}_{lo}_{plot},train|val" lines) and the evaluation workflow ("{hn}_{lo}, {plot}" lines),

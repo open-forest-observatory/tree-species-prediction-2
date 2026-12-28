@@ -35,9 +35,15 @@ EVAL_DATASETS_FILES = {
     "full": paths.eval_datasets_file,
     "yuba": paths.eval_datasets_yuba_file,
 }
-CLASS_REMAPPING_FILES = {
-    "l2": paths.class_remapping_l2_file,
-    "l4": paths.class_remapping_l4_file,
+# Class level: file mapping the reference species codes to it
+REFERENCE_REMAPPING_FILES = {
+    "l2": paths.class_remapping_reference_to_l2_file,
+    "l4": paths.class_remapping_reference_to_l4_file,
+}
+# (Class level the model predicts, class level to score at): file mapping the predictions from one to
+# the other. Not needed when the two are the same.
+PREDICTION_REMAPPING_FILES = {
+    ("l2", "l4"): paths.class_remapping_l2_to_l4_file,
 }
 # End of the matched trees' file names, after {dataset}
 LABELS_FILE_SUFFIXES = {
@@ -93,7 +99,7 @@ def load_train_runs():
         "train_run",
         {
             "train_datasets": TRAIN_DATASETS_FILES,
-            "train_class_level": CLASS_REMAPPING_FILES,
+            "train_class_level": REFERENCE_REMAPPING_FILES,
             "labels": LABELS_FILE_SUFFIXES,
         },
     )
@@ -111,7 +117,7 @@ def load_eval_runs():
         {
             "train_run": train_runs,
             "eval_datasets": EVAL_DATASETS_FILES,
-            "eval_class_level": CLASS_REMAPPING_FILES,
+            "eval_class_level": REFERENCE_REMAPPING_FILES,
         },
     )
     for name, run in runs.items():

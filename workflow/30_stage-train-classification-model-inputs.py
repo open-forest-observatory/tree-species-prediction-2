@@ -33,7 +33,7 @@ from utils.argo_utils import (
     write_params_file,
 )
 from utils.run_tables import (
-    CLASS_REMAPPING_FILES,
+    REFERENCE_REMAPPING_FILES,
     LABELS_FILE_SUFFIXES,
     TRAIN_DATASETS_FILES,
     load_train_runs,
@@ -50,7 +50,7 @@ for run_name, run_config in RUNS.items():
     print(f"\n----- {run_name} -----")
     run_folder = paths.argo_train_run_folder(run_name)
     datasets_file = TRAIN_DATASETS_FILES[run_config["train_datasets"]]
-    remapping_file = CLASS_REMAPPING_FILES[run_config["train_class_level"]]
+    remapping_file = REFERENCE_REMAPPING_FILES[run_config["train_class_level"]]
     labels_file_suffix = LABELS_FILE_SUFFIXES[run_config["labels"]]
 
     # Copy the inputs to the run folder, and get the copies' paths as the pods see them
