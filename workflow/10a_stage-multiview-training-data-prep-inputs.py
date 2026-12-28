@@ -5,8 +5,7 @@ Step 10a: prepare a run of the multiview training data prep workflow
 
 The Argo pods can't read the project data folder. So this script copies the run's inputs into the
 data prep run folder on the Argo volume (paths.argo_data_prep_run_folder), then writes the workflow
-parameters, with those files' paths as the pods see them, to a parameter file there. It prints the
-10b command to run next.
+parameters, with those files' paths as the pods see them, to a parameter file there, which 10b reads.
 
 Inputs copied to the run folder:
   - the DATASETS_FILE written by 06_make-multiview-data-prep-datasets-file.py
@@ -48,5 +47,4 @@ write_params_file(
         "S3_PROCESSED_MISSIONS_FOLDER": s3_path(paths.missions_remote_folder),
         "S3_TRAINING_OUTPUT_FOLDER": s3_path(paths.training_data_remote_folder),
     },
-    "10b_ARGO_submit-multiview-training-data-prep.sh",
 )
