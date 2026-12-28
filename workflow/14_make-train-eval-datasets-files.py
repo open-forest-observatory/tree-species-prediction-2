@@ -1,31 +1,42 @@
 """
-Make the DATASETS_FILE inputs for the training (step 30) and evaluation (step 40) workflows.
+Make the DATASETS_FILE inputs for the training (step 30) and evaluation (step
+40) workflows.
 
-Training files come from the train/val split written by 12_create-train-val-split.py, with one
-"{hn}_{lo}_{plot},train" or "...,val" line per dataset. Datasets that 12 could not assign to a split
-(plots with no primary species) are left out, since the training workflow only accepts "train" or
-"val".
+Training files come from the train/val split written by
+12_create-train-val-split.py, with one "{hn}_{lo}_{plot},train" or "...,val"
+line per dataset. Datasets that 12 could not assign to a split (plots with no
+primary species) are left out, since the training workflow only accepts "train"
+or "val".
 
-Evaluation files list the datasets of the withheld test plots (withhold_from_training == True in
-the ground-reference plots file), with one "{hn}_{lo}, {plot}" line
-each. 12 leaves these out of the split, so they are found the same way 12 finds datasets: the
-dataset folders downloaded by 11_download-matched-trees.py.
+Evaluation files list the datasets of the withheld test plots
+(withhold_from_training == True in the ground-reference plots file), with one
+"{hn}_{lo}, {plot}" line each. 12 leaves these out of the split, so they are
+found the same way 12 finds datasets: the dataset folders downloaded by
+11_download-matched-trees.py.
 
-Each file is also written for the North Yuba area only, keeping the datasets in the pairings
-from 05_subset-pairings-to-yuba.py. The Yuba training file keeps the same train/val assignment as
-the full one.
+Each file is also written for the North Yuba area only, keeping the datasets in
+the pairings from 05_subset-pairings-to-yuba.py. The Yuba training file keeps
+the same train/val assignment as the full one.
+
+Also, based on the full train/val data, write 5 random 50% subsets of train/val
+datasets files for sensitivity testing.
 
 Outputs:
     - paths.train_datasets_file and paths.train_datasets_yuba_file
+    - paths.train_datasets_subset_file(i) for i in 1 to N_SUBSETS
     - paths.eval_datasets_file and paths.eval_datasets_yuba_file
 """
 
 from pathlib import Path
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 
 from path_config import paths
+
+SEED = 42
+N_SUBSETS = 5
 
 
 def read_withheld_plot_ids():
@@ -114,6 +125,18 @@ if __name__ == "__main__":
         paths.train_datasets_yuba_file,
         split_df[split_df["dataset"].isin(yuba_datasets)],
     )
+
+    # Random 50% subsets of the full training datasets, drawn separately from train and val so each
+    # subset keeps the same train/val ratio. The generator is shared across the loop so that the
+    # subsets differ from each other but are the same on every run.
+    rng = np.random.default_rng(SEED)
+    for i in range(1, N_SUBSETS + 1):
+        split_subset_df = (
+            split_df.groupby("split")
+            .sample(frac=0.5, random_state=rng)
+            .sort_values("dataset")
+        )
+        write_train_file(paths.train_datasets_subset_file(i), split_subset_df)
 
     # ----- Evaluation -----
     all_datasets = sorted(

@@ -153,6 +153,13 @@ class Paths:
         argo_inputs_generated_folder, "eval-datasets_yuba.txt"
     )
 
+    # Also from 14: random 50% subsets of the full training datasets, numbered from 1, for
+    # sensitivity testing
+    def train_datasets_subset_file(self, subset: int) -> Path:
+        return Path(
+            self.argo_inputs_generated_folder, f"train-datasets_subset-{subset:02d}.txt"
+        )
+
     # ----- 5: Summaries and figures -----
     # Output of 90_PLACEHOLDER_make-plot-map.R: map of the train, val and test plots
     plot_map_figure_file: Path = Path(eval_summaries_folder, "plots-centroids-map.png")
