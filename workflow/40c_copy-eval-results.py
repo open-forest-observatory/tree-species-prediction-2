@@ -2,8 +2,8 @@
 Step 40c: copy the results of one evaluation workflow run (submitted by step 40b) from the Argo
 volume to the project data folder.
 
-Usage: python 40c_copy-eval-results.py full|yuba|full-l4 <workflow name>
-  full|yuba|full-l4: the run, as passed to 40a
+Usage: python 40c_copy-eval-results.py <run> <workflow name>
+  <run>: full, yuba, full-l4 or subset-NN, as passed to 40a
   <workflow name>: the name Argo gave the workflow, printed by `argo submit` in 40b (e.g.
     evaluate-classification-model-abc12)
 
@@ -12,10 +12,11 @@ the workflow's status. The results are copied as they are, including those of an
 failed.
 
 The workflow writes its results to the run's results folder on the Argo volume
-(paths.argo_eval_full_results_folder, argo_eval_yuba_results_folder or
-argo_eval_full_l4_results_folder), under <workflow name>/<dataset id>/. This script copies the
-<workflow name> folder's contents to 4_argo-outputs-model-eval/<run name>/ (run name: eval-full,
-eval-yuba or eval-full-l4), so it holds one subfolder per dataset, each with:
+(paths.argo_eval_full_results_folder, argo_eval_yuba_results_folder,
+argo_eval_full_l4_results_folder or argo_eval_subset_results_folder), under
+<workflow name>/<dataset id>/. This script copies the <workflow name> folder's contents to
+4_argo-outputs-model-eval/<run name>/ (run name: eval-full, eval-yuba, eval-full-l4 or
+eval-subset-NN), so it holds one subfolder per dataset, each with:
   - <dataset id>_tree-predictions.gpkg
   - <dataset id>_species-metrics.json
   - <dataset id>_confusion-matrix.png
@@ -28,13 +29,15 @@ import shutil
 import sys
 from pathlib import Path
 
-from path_config import paths
+from path_config import N_TRAIN_SUBSETS, paths
 
 RESULTS_FOLDERS = {
     "full": paths.argo_eval_full_results_folder,
     "yuba": paths.argo_eval_yuba_results_folder,
     "full-l4": paths.argo_eval_full_l4_results_folder,
 }
+for i in range(1, N_TRAIN_SUBSETS + 1):
+    RESULTS_FOLDERS[f"subset-{i:02d}"] = paths.argo_eval_subset_results_folder(i)
 
 parser = argparse.ArgumentParser(description="Copy an evaluation run's results from Argo.")
 parser.add_argument("run", choices=RESULTS_FOLDERS)
