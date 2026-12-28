@@ -32,13 +32,14 @@ from utils.argo_utils import (
     submit_command,
     write_params_file,
 )
-from path_config import paths
 from utils.run_tables import (
     CLASS_REMAPPING_FILES,
     LABELS_FILE_SUFFIXES,
     TRAIN_DATASETS_FILES,
     load_train_runs,
 )
+
+from path_config import paths
 
 RUNS = load_train_runs()
 
