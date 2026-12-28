@@ -18,6 +18,10 @@ REPO_ROOT = Path(__file__).resolve().parent
 # offer as runs (subset-01, subset-02, ...)
 N_TRAIN_SUBSETS = 5
 
+# Number of noisy versions of the tree labels that 15 makes, and that 30a, 40a and 40c offer as runs
+# (noisylabels-1, noisylabels-2, ...)
+N_NOISY_LABELS_VERSIONS = 5
+
 
 # ----- Paths -----
 
@@ -174,6 +178,13 @@ class Paths:
     # {dataset}_matched-trees.gpkg with field trees matched to drone crowns and a live/dead
     # prediction per tree.
     training_data_remote_folder: str = "js2s3:ofo-public/drone/training-data_01"
+
+    # Output of 15_make-noisy-training-labels.py, next to each {dataset}_matched-trees.gpkg above:
+    # copies of it with some species labels changed, numbered from 1. This is the end of the file
+    # name, after {dataset}.
+    def noisy_labels_file_suffix(self, version: int) -> str:
+        return f"_matched-trees_noisylabels-{version}.gpkg"
+
     # OFO catalog folder of processed drone missions. The registration shift of each drone-plot
     # pair is at
     # {missions_remote_folder}/{hn}_{lo}/{photogrammetry_id}/ground-reference-shifts/{hn}_{lo}_{plot}_ground-reference-shift.csv
@@ -212,6 +223,15 @@ class Paths:
     def argo_eval_subset_run_folder(self, subset: int) -> Path:
         return Path(self.argo_project_input_folder, f"eval-subset-{subset:02d}")
 
+    # Noisy-labels runs: models trained on the full datasets with each noisy version of the labels,
+    # numbered from 1 as in the labels' file names, each evaluated on the full test set with the
+    # original labels
+    def argo_train_noisy_labels_run_folder(self, version: int) -> Path:
+        return Path(self.argo_project_input_folder, f"train-noisylabels-{version}")
+
+    def argo_eval_noisy_labels_run_folder(self, version: int) -> Path:
+        return Path(self.argo_project_input_folder, f"eval-noisylabels-{version}")
+
     # The evaluation workflow writes its results to the Argo volume, under the RESULTS_FOLDER
     # parameter. Each eval run gets its own results folder here, inside which the workflow makes
     # one subfolder per workflow (named by Argo, e.g. evaluate-classification-model-abc12), so
@@ -226,6 +246,9 @@ class Paths:
 
     def argo_eval_subset_results_folder(self, subset: int) -> Path:
         return Path(self.argo_project_output_folder, f"eval-subset-{subset:02d}")
+
+    def argo_eval_noisy_labels_results_folder(self, version: int) -> Path:
+        return Path(self.argo_project_output_folder, f"eval-noisylabels-{version}")
 
 
 paths = Paths()
