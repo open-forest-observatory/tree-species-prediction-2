@@ -207,30 +207,28 @@ class Paths:
     # run folder under argo_input_host_folder before the run is submitted. Inside the pods, the same
     # folder is at argo_input_pod_folder, so workflow parameters must use that path (get it with
     # to_pod_path()).
-    argo_input_host_folder: Path = Path("/ofo-share/argo-data/argo-input")
-    argo_input_pod_folder: Path = Path("/data/argo-input")
-    argo_project_input_folder: Path = Path(argo_input_host_folder, "species-prediction-2")
+    argo_input_host_folder: Path = Path("/ofo-share/argo-data/argo-input/species-prediction-2")
+    argo_input_pod_folder: Path = Path("/data/argo-input/species-prediction-2")
     # One folder per run. Rerunning the same run overwrites its files.
-    argo_data_prep_run_folder: Path = Path(argo_project_input_folder, "data-prep")
+    argo_data_prep_run_folder: Path = Path(argo_input_host_folder, "data-prep")
 
     # run is the run's name in train-runs.csv or eval-runs.csv
     def argo_train_run_folder(self, run: str) -> Path:
-        return Path(self.argo_project_input_folder, f"train-{run}")
+        return Path(self.argo_input_host_folder, f"train-{run}")
 
     def argo_eval_run_folder(self, run: str) -> Path:
-        return Path(self.argo_project_input_folder, f"eval-{run}")
+        return Path(self.argo_input_host_folder, f"eval-{run}")
 
     # The evaluation workflow writes its results to the Argo volume, under the RESULTS_FOLDER
     # parameter. Each eval run gets its own results folder here, inside which the workflow makes
     # one subfolder per workflow (named by Argo, e.g. evaluate-classification-model-abc12), so
     # reruns don't overwrite each other. Inside the pods, the same folder is at
     # argo_output_pod_folder.
-    argo_output_host_folder: Path = Path("/ofo-share/argo-data/argo-output")
-    argo_output_pod_folder: Path = Path("/data/argo-output")
-    argo_project_output_folder: Path = Path(argo_output_host_folder, "species-prediction-2")
+    argo_output_host_folder: Path = Path("/ofo-share/argo-data/argo-output/species-prediction-2")
+    argo_output_pod_folder: Path = Path("/data/argo-output/species-prediction-2")
 
     def argo_eval_results_folder(self, run: str) -> Path:
-        return Path(self.argo_project_output_folder, f"eval-{run}")
+        return Path(self.argo_output_host_folder, f"eval-{run}")
 
 
 paths = Paths()
