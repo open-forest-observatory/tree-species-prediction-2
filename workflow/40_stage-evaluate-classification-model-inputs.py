@@ -47,8 +47,8 @@ import sys
 
 from utils.argo_utils import (
     prepare_run_folder,
+    print_submit_commands,
     stage_input,
-    submit_command,
     write_params_file,
 )
 from utils.run_tables import (
@@ -79,7 +79,7 @@ def list_model_files(model_remote_folder):
     return result.stdout.splitlines()
 
 staged = []
-submit_commands = []
+run_folders = []
 skipped = {}  # run name: reason
 
 for run_name, run_config in RUNS.items():
@@ -144,12 +144,11 @@ for run_name, run_config in RUNS.items():
         params["PREDICTION_CLASS_REMAPPING_FILE"] = prediction_remapping_file_pod
     write_params_file(run_folder, params)
     staged.append(run_name)
-    submit_commands.append(submit_command(WORKFLOW_FILE_NAME, run_folder))
+    run_folders.append(run_folder)
 
 print(f"\nStaged {len(staged)} runs: {', '.join(staged) or 'none'}")
 for run_name, reason in skipped.items():
     print(f"Skipped {run_name}: {reason}")
 
-if submit_commands:
-    print("\nTo submit the staged runs, use these commands:\n")
-    print("\n".join(submit_commands))
+if run_folders:
+    print_submit_commands(WORKFLOW_FILE_NAME, run_folders)

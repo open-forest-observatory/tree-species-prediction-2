@@ -214,6 +214,11 @@ class Paths:
     # to_pod_path()).
     argo_input_host_folder: Path = Path("/ofo-share/argo-data/argo-input/species-prediction-2")
     argo_input_pod_folder: Path = Path("/data/argo-input/species-prediction-2")
+    # For submitting runs from a local machine that can't read the Argo volume: the staging steps print
+    # a command that copies the parameter files from this VM to a folder on the local machine.
+    # vm_ssh_host is the VM's name or alias in the local machine's ssh config, with user@ if needed.
+    vm_ssh_host: str = "derek-1129"
+    local_params_folder: str = "~/tmp/species-prediction-2/argo-parameter-files"
     # One folder per run. Rerunning the same run overwrites its files.
     argo_data_prep_run_folder: Path = Path(argo_input_host_folder, "data-prep")
 

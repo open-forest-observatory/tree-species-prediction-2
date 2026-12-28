@@ -27,9 +27,9 @@ inputs don't need copying again.
 
 from utils.argo_utils import (
     prepare_run_folder,
+    print_submit_commands,
     s3_path,
     stage_input,
-    submit_command,
     write_params_file,
 )
 from utils.run_tables import (
@@ -44,7 +44,7 @@ from path_config import paths
 RUNS = load_train_runs()
 
 staged = []
-submit_commands = []
+run_folders = []
 
 for run_name, run_config in RUNS.items():
     print(f"\n----- {run_name} -----")
@@ -74,8 +74,7 @@ for run_name, run_config in RUNS.items():
         },
     )
     staged.append(run_name)
-    submit_commands.append(submit_command("train-classification-model.yaml", run_folder))
+    run_folders.append(run_folder)
 
 print(f"\nStaged {len(staged)} runs: {', '.join(staged)}")
-print("\nTo submit them, use these commands:\n")
-print("\n".join(submit_commands))
+print_submit_commands("train-classification-model.yaml", run_folders)

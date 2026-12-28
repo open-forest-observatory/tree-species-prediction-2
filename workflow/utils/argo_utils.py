@@ -3,7 +3,7 @@ Helpers for the steps that prepare Argo workflow runs (10, 30, 40).
 
 Each of those steps copies its inputs into the run's folder on the Argo volume with stage_input(),
 then writes the workflow parameters to a parameter file in that folder with write_params_file().
-They end by printing the command to submit each run, from submit_command().
+They end by printing the commands to submit each run, with print_submit_commands().
 
 Imported by the scripts in workflow/ as utils.argo_utils: Python puts a script's own folder on the
 import path, so this needs no install.
@@ -14,7 +14,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from path_config import REPO_ROOT, to_pod_path
+from path_config import REPO_ROOT, paths, to_pod_path
 
 # Name of the parameter file in each run folder, read by `argo submit --parameter-file`
 PARAMS_FILE_NAME = "argo-params.json"
@@ -78,15 +78,35 @@ def write_params_file(run_folder, params):
     print(f"Wrote the workflow parameters to {params_file}")
 
 
-def submit_command(workflow_file_name, run_folder):
+def print_submit_commands(workflow_file_name, run_folders):
     """
-    Return the shell command that submits a staged run. Its paths are absolute, so it works from any
-    folder.
+    Print the shell commands that submit staged runs, in two versions: to run on this machine, or on a
+    local machine that can't read the Argo volume, after copying the parameter files there.
 
     Args:
         workflow_file_name: name of the pinned workflow in argo-workflow-defs/
-        run_folder: the run's folder on the Argo volume, holding its parameter file
+        run_folders: the runs' folders on the Argo volume, each holding its parameter file
     """
-    workflow_file = WORKFLOW_DEFS_FOLDER / workflow_file_name
-    params_file = Path(run_folder, PARAMS_FILE_NAME)
-    return f"argo submit -n argo {workflow_file} --parameter-file {params_file}"
+    # Absolute paths, so these work from any folder
+    print("\n===== To submit from this machine =====\n")
+    for run_folder in run_folders:
+        print(
+            f"argo submit -n argo {WORKFLOW_DEFS_FOLDER / workflow_file_name} "
+            f"--parameter-file {run_folder / PARAMS_FILE_NAME}"
+        )
+
+    # The copy keeps one subfolder per run, since the parameter files all have the same name. It takes
+    # those of every staged run, including other steps', and nothing else in the run folders.
+    local_folder = paths.local_params_folder
+    print("\n===== To submit from your local machine =====")
+    print("\nFirst copy the parameter files there (again after each rerun of this script):\n")
+    print(
+        f"mkdir -p {local_folder} && rsync -rt --include='/*/' --include='/*/{PARAMS_FILE_NAME}' "
+        f"--exclude='*' {paths.vm_ssh_host}:{paths.argo_input_host_folder}/ {local_folder}/"
+    )
+    print("\nThen submit, from the root of your local clone of this repo:\n")
+    for run_folder in run_folders:
+        print(
+            f"argo submit -n argo {WORKFLOW_DEFS_FOLDER.name}/{workflow_file_name} "
+            f"--parameter-file {local_folder}/{run_folder.name}/{PARAMS_FILE_NAME}"
+        )

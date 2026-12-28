@@ -1,7 +1,7 @@
 """
 Step 10: prepare a run of the multiview training data prep workflow
 (multiview-training-data-prep.yaml in argo-workflow-defs/) on every usable drone-plot pair.
-Prints the `argo submit` command at the end, to copy and run by hand.
+Prints the commands to submit it at the end, to copy and run by hand.
 
 The Argo pods can't read the project data folder. So this script copies the run's inputs into the
 data prep run folder on the Argo volume (paths.argo_data_prep_run_folder), then writes the workflow
@@ -21,9 +21,9 @@ inputs don't need copying again.
 
 from utils.argo_utils import (
     prepare_run_folder,
+    print_submit_commands,
     s3_path,
     stage_input,
-    submit_command,
     write_params_file,
 )
 
@@ -55,5 +55,4 @@ write_params_file(
     },
 )
 
-print("\nTo submit the run, use this command:\n")
-print(submit_command("multiview-training-data-prep.yaml", run_folder))
+print_submit_commands("multiview-training-data-prep.yaml", [run_folder])
