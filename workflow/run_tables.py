@@ -1,0 +1,120 @@
+"""
+Load the tables that define the training and evaluation runs: train-runs.csv and eval-runs.csv at
+the repo root. To add, remove or change a run, edit those files. Used by 30a, 40a and 40c.
+
+train-runs.csv, one row per model to train:
+  train_run: the run's name, passed to 30b. Its folders are named train-<run>.
+  train_datasets: datasets to train on: full, yuba or subset-N
+  class_level: classes the model predicts: l2 or l4
+  labels: tree labels to train on: original or noisylabels-N
+
+eval-runs.csv, one row per evaluation of a trained model. A model can have several.
+  eval_run: the run's name, passed to 40b and 40c. Its folders are named eval-<run>.
+  train_run: the run in train-runs.csv whose model is evaluated
+  eval_datasets: test datasets to evaluate on: full or yuba
+  class_level: classes to score at: l2 or l4. Can be coarser than the model's (an l2 model scored at
+    l4), but not finer.
+The evaluation always uses the original labels.
+
+Imported by the scripts next to it in workflow/, like argo_utils.py.
+"""
+
+import re
+
+import pandas as pd
+
+from path_config import N_NOISY_LABELS_VERSIONS, N_TRAIN_SUBSETS, paths
+
+# The values allowed in each column, and what each stands for
+TRAIN_DATASETS = {
+    "full": paths.train_datasets_file,
+    "yuba": paths.train_datasets_yuba_file,
+    **{f"subset-{i}": paths.train_datasets_subset_file(i) for i in range(1, N_TRAIN_SUBSETS + 1)},
+}
+EVAL_DATASETS = {
+    "full": paths.eval_datasets_file,
+    "yuba": paths.eval_datasets_yuba_file,
+}
+CLASS_REMAPPINGS = {
+    "l2": paths.class_remapping_l2_file,
+    "l4": paths.class_remapping_l4_file,
+}
+# End of the matched trees' file names, after {dataset}
+LABELS = {
+    "original": "_matched-trees.gpkg",
+    **{
+        f"noisylabels-{i}": paths.noisy_labels_file_suffix(i)
+        for i in range(1, N_NOISY_LABELS_VERSIONS + 1)
+    },
+}
+
+
+def _load_table(path, name_column, allowed):
+    """
+    Read a run table and check it.
+
+    Args:
+        path: the CSV file
+        name_column: the column with the run's name, which must be the first
+        allowed: dict of column name to its allowed values, for every other column
+
+    Returns:
+        dict of run name to a dict of the run's other columns, in the file's order
+    """
+    table = pd.read_csv(path, dtype=str, keep_default_na=False)
+    columns = [name_column, *allowed]
+    if list(table.columns) != columns:
+        raise ValueError(f"{path} must have the columns {columns}, not {list(table.columns)}")
+
+    errors = []
+    for name in table.loc[table[name_column].duplicated(), name_column].unique():
+        errors.append(f"{name_column} {name!r} is listed more than once")
+    for row in table.to_dict("records"):
+        name = row[name_column]
+        # Run names are used in folder names and on the command line
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name):
+            errors.append(f"{name_column} {name!r} may only have letters, digits, - and _")
+        for column, values in allowed.items():
+            if row[column] not in values:
+                errors.append(
+                    f"{name_column} {name!r}: {column} is {row[column]!r}, must be one of "
+                    f"{', '.join(values)}"
+                )
+    if errors:
+        raise ValueError(f"Problems in {path}:\n  " + "\n  ".join(errors))
+
+    return table.set_index(name_column).to_dict("index")
+
+
+def load_train_runs():
+    """Return the training runs, as a dict of run name to its columns in train-runs.csv."""
+    return _load_table(
+        paths.train_runs_file,
+        "train_run",
+        {"train_datasets": TRAIN_DATASETS, "class_level": CLASS_REMAPPINGS, "labels": LABELS},
+    )
+
+
+def load_eval_runs():
+    """
+    Return the evaluation runs, as a dict of run name to its columns in eval-runs.csv, plus
+    model_class_level, the class level its model was trained at.
+    """
+    train_runs = load_train_runs()
+    runs = _load_table(
+        paths.eval_runs_file,
+        "eval_run",
+        {
+            "train_run": train_runs,
+            "eval_datasets": EVAL_DATASETS,
+            "class_level": CLASS_REMAPPINGS,
+        },
+    )
+    for name, run in runs.items():
+        run["model_class_level"] = train_runs[run["train_run"]]["class_level"]
+        if run["model_class_level"] == "l4" and run["class_level"] == "l2":
+            raise ValueError(
+                f"{paths.eval_runs_file}: eval_run {name!r} scores an l4 model at l2, but l4 classes "
+                "can't be split into l2 classes"
+            )
+    return runs

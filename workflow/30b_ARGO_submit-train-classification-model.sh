@@ -3,7 +3,7 @@
 # for one of the runs staged by step 30a.
 #
 # Usage: 30b_ARGO_submit-train-classification-model.sh <run>
-#   <run>: full, yuba, full-l4, subset-N or noisylabels-N (e.g. subset-1), as described in 30a
+#   <run>: a run in train-runs.csv (e.g. full or subset-1)
 
 set -euo pipefail
 

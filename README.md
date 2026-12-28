@@ -21,9 +21,12 @@ Other tools that must be configured, not installed by pip:
 
 To change a path, edit it in `path_config.py`. The paths in the data tree are built from `data_root_folder`, so changing it moves them all. The exception is the location of the Argo run folders, which the b scripts also hardcode.
 
+### Runs
+The training and evaluation runs are defined in two tables at the repo root, `train-runs.csv` (one row per model) and `eval-runs.csv` (one row per evaluation of a model; a model can have several). To add or change a run, edit the tables; `30a`, `40a` and `40c` read them. The columns are described in `workflow/run_tables.py`.
+
 ### Argo steps
 Each Argo workflow is split into steps:
-- **a** (Python): takes no arguments. For every run of the workflow, copies the run's inputs into its run folder on the Argo volume, and writes the workflow parameters, with the paths as the Argo pods see them, to `argo-params.json` there. `40a` skips runs whose model isn't trained yet, so rerun it as models finish.
+- **a** (Python): takes no arguments. For every run of the workflow, copies the run's inputs into its run folder on the Argo volume, and writes the workflow parameters, with the paths as the Argo pods see them, to `argo-params.json` there. `40a` skips runs whose model isn't trained yet, so rerun it as models finish. It also skips runs that score an l2 model at l4 until the pinned evaluation workflow has a `PREDICTION_CLASS_REMAPPING_FILE` parameter. Likewise, `30a` skips the noisy-labels runs until the pinned training workflow has a `MATCHED_TREES_FILE_SUFFIX` parameter.
 - **b** (shell): submits one run with `argo submit --parameter-file`. `30b` and `40b` take the run's name (e.g. `30b_ARGO_submit-train-classification-model.sh subset-1`); `10b` has only one run, so it takes no arguments.
 - **c** (Python, evaluation only): copies the results from the Argo volume into the data tree, once you've checked in Argo that the run succeeded.
 

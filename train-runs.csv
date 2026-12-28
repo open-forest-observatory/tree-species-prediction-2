@@ -1,0 +1,14 @@
+train_run,train_datasets,class_level,labels
+full,full,l2,original
+yuba,yuba,l2,original
+full-l4,full,l4,original
+subset-1,subset-1,l2,original
+subset-2,subset-2,l2,original
+subset-3,subset-3,l2,original
+subset-4,subset-4,l2,original
+subset-5,subset-5,l2,original
+noisylabels-1,full,l2,noisylabels-1
+noisylabels-2,full,l2,noisylabels-2
+noisylabels-3,full,l2,noisylabels-3
+noisylabels-4,full,l2,noisylabels-4
+noisylabels-5,full,l2,noisylabels-5

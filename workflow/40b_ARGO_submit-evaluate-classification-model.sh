@@ -3,7 +3,7 @@
 # argo-workflow-defs/), for one of the runs staged by step 40a.
 #
 # Usage: 40b_ARGO_submit-evaluate-classification-model.sh <run>
-#   <run>: full, yuba, full-l4, subset-N or noisylabels-N (e.g. subset-1), as described in 40a
+#   <run>: a run in eval-runs.csv (e.g. full or subset-1)
 #
 # `argo submit` prints the workflow's name. When the workflow has succeeded, copy its results with
 # 40c_copy-eval-results.py, which takes that name.

@@ -14,12 +14,12 @@ from pathlib import Path
 # Root of this repo
 REPO_ROOT = Path(__file__).resolve().parent
 
-# Number of random 50% subsets of the training datasets that 14 writes, and that 30a and 40a
-# stage as runs (subset-1, subset-2, ...)
+# Number of random 50% subsets of the training datasets that 14 writes. The runs that use them
+# (subset-1, subset-2, ...) are listed in train-runs.csv.
 N_TRAIN_SUBSETS = 5
 
-# Number of noisy versions of the tree labels that 15 makes, and that 30a and 40a stage as runs
-# (noisylabels-1, noisylabels-2, ...)
+# Number of noisy versions of the tree labels that 15 makes. The runs that use them (noisylabels-1,
+# noisylabels-2, ...) are listed in train-runs.csv.
 N_NOISY_LABELS_VERSIONS = 5
 
 
@@ -28,6 +28,12 @@ N_NOISY_LABELS_VERSIONS = 5
 
 @dataclass
 class Paths:
+    # ===== Run tables =====
+    # The training and evaluation runs, maintained by hand in this repo. The columns are described in
+    # workflow/run_tables.py, which loads them.
+    train_runs_file: Path = Path(REPO_ROOT, "train-runs.csv")
+    eval_runs_file: Path = Path(REPO_ROOT, "eval-runs.csv")
+
     # ===== Project data tree =====
     # All data lives under data_root_folder, in numbered folders that follow the flow of the work.
     # This path can be edited if working with a copy of the data.
@@ -207,32 +213,15 @@ class Paths:
     argo_input_host_folder: Path = Path("/ofo-share/argo-data/argo-input")
     argo_input_pod_folder: Path = Path("/data/argo-input")
     argo_project_input_folder: Path = Path(argo_input_host_folder, "species-prediction-2")
-    # One folder per kind of run. Rerunning the same kind of run overwrites its files.
+    # One folder per run. Rerunning the same run overwrites its files.
     argo_data_prep_run_folder: Path = Path(argo_project_input_folder, "data-prep")
-    argo_train_full_run_folder: Path = Path(argo_project_input_folder, "train-full")
-    argo_train_yuba_run_folder: Path = Path(argo_project_input_folder, "train-yuba")
-    argo_eval_full_run_folder: Path = Path(argo_project_input_folder, "eval-full")
-    argo_eval_yuba_run_folder: Path = Path(argo_project_input_folder, "eval-yuba")
-    # l4 runs: the full datasets, with species lumped to l4 classes
-    argo_train_full_l4_run_folder: Path = Path(argo_project_input_folder, "train-full-l4")
-    argo_eval_full_l4_run_folder: Path = Path(argo_project_input_folder, "eval-full-l4")
 
-    # Subset runs: models trained on the random 50% subsets, numbered from 1, each evaluated on
-    # the full test set. Each subset has its own folders, so its model and results are kept apart.
-    def argo_train_subset_run_folder(self, subset: int) -> Path:
-        return Path(self.argo_project_input_folder, f"train-subset-{subset}")
+    # run is the run's name in train-runs.csv or eval-runs.csv
+    def argo_train_run_folder(self, run: str) -> Path:
+        return Path(self.argo_project_input_folder, f"train-{run}")
 
-    def argo_eval_subset_run_folder(self, subset: int) -> Path:
-        return Path(self.argo_project_input_folder, f"eval-subset-{subset}")
-
-    # Noisy-labels runs: models trained on the full datasets with each noisy version of the labels,
-    # numbered from 1 as in the labels' file names, each evaluated on the full test set with the
-    # original labels
-    def argo_train_noisy_labels_run_folder(self, version: int) -> Path:
-        return Path(self.argo_project_input_folder, f"train-noisylabels-{version}")
-
-    def argo_eval_noisy_labels_run_folder(self, version: int) -> Path:
-        return Path(self.argo_project_input_folder, f"eval-noisylabels-{version}")
+    def argo_eval_run_folder(self, run: str) -> Path:
+        return Path(self.argo_project_input_folder, f"eval-{run}")
 
     # The evaluation workflow writes its results to the Argo volume, under the RESULTS_FOLDER
     # parameter. Each eval run gets its own results folder here, inside which the workflow makes
@@ -242,15 +231,9 @@ class Paths:
     argo_output_host_folder: Path = Path("/ofo-share/argo-data/argo-output")
     argo_output_pod_folder: Path = Path("/data/argo-output")
     argo_project_output_folder: Path = Path(argo_output_host_folder, "species-prediction-2")
-    argo_eval_full_results_folder: Path = Path(argo_project_output_folder, "eval-full")
-    argo_eval_yuba_results_folder: Path = Path(argo_project_output_folder, "eval-yuba")
-    argo_eval_full_l4_results_folder: Path = Path(argo_project_output_folder, "eval-full-l4")
 
-    def argo_eval_subset_results_folder(self, subset: int) -> Path:
-        return Path(self.argo_project_output_folder, f"eval-subset-{subset}")
-
-    def argo_eval_noisy_labels_results_folder(self, version: int) -> Path:
-        return Path(self.argo_project_output_folder, f"eval-noisylabels-{version}")
+    def argo_eval_results_folder(self, run: str) -> Path:
+        return Path(self.argo_project_output_folder, f"eval-{run}")
 
 
 paths = Paths()

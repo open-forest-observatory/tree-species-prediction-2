@@ -15,10 +15,27 @@ import shutil
 import sys
 from pathlib import Path
 
-from path_config import to_pod_path
+from path_config import REPO_ROOT, to_pod_path
 
 # Name of the parameter file in each run folder, read by `argo submit --parameter-file`
 PARAMS_FILE_NAME = "argo-params.json"
+
+# Pinned copies of the workflows, submitted by the b steps
+WORKFLOW_DEFS_FOLDER = REPO_ROOT / "argo-workflow-defs"
+
+
+def workflow_uses_param(workflow_file_name, param):
+    """
+    Whether the pinned copy of a workflow uses a parameter. False if there is no pinned copy yet.
+
+    Argo may not complain about a parameter that a workflow doesn't have, so a run whose results
+    would be wrong without it has to be held back by the a step.
+    """
+    workflow_file = WORKFLOW_DEFS_FOLDER / workflow_file_name
+    return (
+        workflow_file.is_file()
+        and f"{{{{workflow.parameters.{param}}}}}" in workflow_file.read_text()
+    )
 
 
 def stage_inputs(run_folder, files):
