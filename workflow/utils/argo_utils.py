@@ -1,5 +1,5 @@
 """
-Helpers for the steps that prepare Argo workflow runs (10a, 30a, 40a).
+Helpers for the steps that prepare Argo workflow runs (10, 30, 40).
 
 Each of those steps copies its inputs into the run's folder on the Argo volume with stage_input(),
 then writes the workflow parameters to a parameter file in that folder with write_params_file().
@@ -19,7 +19,7 @@ from path_config import REPO_ROOT, to_pod_path
 # Name of the parameter file in each run folder, read by `argo submit --parameter-file`
 PARAMS_FILE_NAME = "argo-params.json"
 
-# Pinned copies of the workflows, submitted by the commands the a steps print
+# Pinned copies of the workflows, submitted by the commands the staging steps print
 WORKFLOW_DEFS_FOLDER = REPO_ROOT / "argo-workflow-defs"
 
 

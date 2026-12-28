@@ -49,9 +49,9 @@ class Paths:
     # training_data_remote_folder
     argo_outputs_data_prep_folder: Path = Path(data_root_folder, "3_argo-outputs-data-prep")
     # Outputs of the evaluation workflow, copied from the Argo volume by
-    # 40c_copy-eval-results.py. One subfolder per run, named like the Argo run folders below (e.g.
+    # 41_copy-eval-results.py. One subfolder per run, named like the Argo run folders below (e.g.
     # eval-full). The training workflow's outputs (model weights, config and logs) stay on S3, where
-    # 40a_stage-evaluate-classification-model-inputs.py downloads the model from.
+    # 40_stage-evaluate-classification-model-inputs.py downloads the model from.
     eval_results_folder: Path = Path(data_root_folder, "4_argo-outputs-model-eval")
     # Tables and figures computed from the evaluation results
     eval_summaries_folder: Path = Path(data_root_folder, "5_eval-summaries")

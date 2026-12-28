@@ -1,6 +1,6 @@
 """
 Load the tables that define the training and evaluation runs: train-runs.csv and eval-runs.csv at
-the repo root. To add, remove or change a run, edit those files. Used by 30a, 40a and 40c.
+the repo root. To add, remove or change a run, edit those files. Used by 30, 40 and 41.
 
 train-runs.csv, one row per model to train:
   train_run: the run's name. Its folders are named train-<run>.
@@ -9,7 +9,7 @@ train-runs.csv, one row per model to train:
   labels: tree labels to train on: original or noisylabels-N
 
 eval-runs.csv, one row per evaluation of a trained model. A model can have several.
-  eval_run: the run's name, passed to 40c. Its folders are named eval-<run>.
+  eval_run: the run's name, passed to 41. Its folders are named eval-<run>.
   train_run: the run in train-runs.csv whose model is evaluated
   eval_datasets: test datasets to evaluate on: full or yuba
   eval_class_level: classes to score at: l2 or l4. Can be coarser than the model's (an l2 model

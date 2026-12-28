@@ -1,7 +1,7 @@
 """
-Step 30a: prepare every run of the training workflow (train-classification-model.yaml in
+Step 30: prepare every run of the training workflow (train-classification-model.yaml in
 argo-workflow-defs/), which trains a species classifier. Prints the `argo submit`
-command for each run at the end, to copy and run by hand. There is no 30b.
+command for each run at the end, to copy and run by hand.
 
 The runs are the rows of train-runs.csv at the repo root (columns described in utils/run_tables.py). For the
 noisylabels-N runs, the labels are the {dataset}_matched-trees_noisylabels-N.gpkg files
@@ -19,7 +19,7 @@ Inputs copied to each run folder:
   - the species model config
 Outputs: each run folder's inputs and parameter file. The workflow uploads the trained model's
 weights, config and logs to S3, at paths.trained_models_remote_folder/train-<run>. They stay there:
-40a downloads the model from S3 itself.
+40 downloads the model from S3 itself.
 
 For an identical rerun, use `argo resubmit` or `argo retry` on the earlier workflow instead; the
 inputs don't need copying again.

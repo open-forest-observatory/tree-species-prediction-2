@@ -1,8 +1,8 @@
 """
-Step 40c: copy the results of one evaluation workflow run (staged by step 40a) from the Argo
+Step 41: copy the results of one evaluation workflow run (staged by step 40) from the Argo
 volume to the project data folder.
 
-Usage: python 40c_copy-eval-results.py <run> <workflow name>
+Usage: python 41_copy-eval-results.py <run> <workflow name>
   <run>: a run in eval-runs.csv
   <workflow name>: the name Argo gave the workflow, printed by `argo submit` (e.g.
     evaluate-classification-model-abc12)

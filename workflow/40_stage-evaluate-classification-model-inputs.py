@@ -1,8 +1,8 @@
 """
-Step 40a: prepare every run of the evaluation workflow (evaluate-classification-model.yaml in
+Step 40: prepare every run of the evaluation workflow (evaluate-classification-model.yaml in
 argo-workflow-defs/) whose model has been trained. The workflow evaluates a trained species
 classifier on the withheld test plots. Prints the `argo submit` command for each run at
-the end, to copy and run by hand. There is no 40b. `argo submit` prints the workflow's name, which 40c
+the end, to copy and run by hand. `argo submit` prints the workflow's name, which 41
 takes to copy the results back once the workflow has succeeded.
 
 The runs are the rows of eval-runs.csv at the repo root (columns described in utils/run_tables.py). Each
@@ -33,7 +33,7 @@ Inputs copied to each run folder:
   - the trained model's weights and config, from S3
 Outputs: each run folder's inputs and parameter file. The workflow writes its results to the run's
 results folder on the Argo volume (paths.argo_eval_results_folder), under
-<workflow name>/<dataset id>/. 40c copies them to 4_argo-outputs-model-eval/eval-<run>/.
+<workflow name>/<dataset id>/. 41 copies them to 4_argo-outputs-model-eval/eval-<run>/.
 
 For an identical rerun, use `argo resubmit` or `argo retry` on the earlier workflow instead; the
 inputs don't need copying again.
