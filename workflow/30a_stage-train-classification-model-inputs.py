@@ -2,18 +2,20 @@
 Step 30a: prepare a run of the training workflow (train-classification-model.yaml in
 argo-workflow-defs/), which trains a species classifier. Step 30b submits it.
 
-Usage: python 30a_stage-train-classification-model-inputs.py full|yuba|full-l4
+Usage: python 30a_stage-train-classification-model-inputs.py full|yuba|full-l4|subset-NN
   full:    train on all datasets (paths.train_datasets_file), with l2 classes
   yuba:    train on the North Yuba datasets only (paths.train_datasets_yuba_file), with l2 classes
   full-l4: train on all datasets, with l4 classes (paths.class_remapping_l4_file). Uses the same
            trees and train/val split as full.
+  subset-NN: train on random 50% subset NN of the full datasets (subset-01, subset-02, ...;
+           paths.train_datasets_subset_file), with l2 classes. For sensitivity testing.
 
 The Argo pods can't read the project data folder. So this script copies the run's inputs into its
-run folder on the Argo volume (paths.argo_train_full_run_folder, argo_train_yuba_run_folder or
-argo_train_full_l4_run_folder), then writes the workflow parameters, with those files' paths as the
-pods see them, to a parameter file there. It prints the 30b command to run next. The run folder's
-name (train-full, train-yuba or train-full-l4) is the run name, also used for the model's folder on
-S3.
+run folder on the Argo volume (paths.argo_train_full_run_folder, argo_train_yuba_run_folder,
+argo_train_full_l4_run_folder, or argo_train_subset_run_folder), then writes the workflow
+parameters, with those files' paths as the pods see them, to a parameter file there. It prints the
+30b command to run next. The run folder's name (train-full, train-yuba, train-full-l4 or
+train-subset-NN) is the run name, also used for the model's folder on S3.
 
 Inputs copied to the run folder:
   - the training DATASETS_FILE written by 14_make-train-eval-datasets-files.py
@@ -31,7 +33,7 @@ import argparse
 import sys
 
 from argo_utils import s3_path, stage_inputs, write_params_file
-from path_config import paths
+from path_config import N_TRAIN_SUBSETS, paths
 
 RUNS = {
     "full": dict(
@@ -50,6 +52,12 @@ RUNS = {
         remapping_file=paths.class_remapping_l4_file,
     ),
 }
+for i in range(1, N_TRAIN_SUBSETS + 1):
+    RUNS[f"subset-{i:02d}"] = dict(
+        run_folder=paths.argo_train_subset_run_folder(i),
+        datasets_file=paths.train_datasets_subset_file(i),
+        remapping_file=paths.class_remapping_l2_file,
+    )
 
 parser = argparse.ArgumentParser(description="Prepare a run of the training workflow.")
 parser.add_argument("run", choices=RUNS)

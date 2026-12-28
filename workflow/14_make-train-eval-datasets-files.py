@@ -23,7 +23,7 @@ datasets files for sensitivity testing.
 
 Outputs:
     - paths.train_datasets_file and paths.train_datasets_yuba_file
-    - paths.train_datasets_subset_file(i) for i in 1 to N_SUBSETS
+    - paths.train_datasets_subset_file(i) for i in 1 to N_TRAIN_SUBSETS
     - paths.eval_datasets_file and paths.eval_datasets_yuba_file
 """
 
@@ -33,10 +33,9 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-from path_config import paths
+from path_config import N_TRAIN_SUBSETS, paths
 
 SEED = 42
-N_SUBSETS = 5
 
 
 def read_withheld_plot_ids():
@@ -130,7 +129,7 @@ if __name__ == "__main__":
     # subset keeps the same train/val ratio. The generator is shared across the loop so that the
     # subsets differ from each other but are the same on every run.
     rng = np.random.default_rng(SEED)
-    for i in range(1, N_SUBSETS + 1):
+    for i in range(1, N_TRAIN_SUBSETS + 1):
         split_subset_df = (
             split_df.groupby("split")
             .sample(frac=0.5, random_state=rng)

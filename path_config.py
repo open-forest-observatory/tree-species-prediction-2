@@ -14,6 +14,10 @@ from pathlib import Path
 # Root of this repo
 REPO_ROOT = Path(__file__).resolve().parent
 
+# Number of random 50% subsets of the training datasets that 14 writes, and that 30a, 40a and 40c
+# offer as runs (subset-01, subset-02, ...)
+N_TRAIN_SUBSETS = 5
+
 
 # ----- Paths -----
 
@@ -200,6 +204,14 @@ class Paths:
     argo_train_full_l4_run_folder: Path = Path(argo_project_input_folder, "train-full-l4")
     argo_eval_full_l4_run_folder: Path = Path(argo_project_input_folder, "eval-full-l4")
 
+    # Subset runs: models trained on the random 50% subsets, numbered from 1, each evaluated on
+    # the full test set. Each subset has its own folders, so its model and results are kept apart.
+    def argo_train_subset_run_folder(self, subset: int) -> Path:
+        return Path(self.argo_project_input_folder, f"train-subset-{subset:02d}")
+
+    def argo_eval_subset_run_folder(self, subset: int) -> Path:
+        return Path(self.argo_project_input_folder, f"eval-subset-{subset:02d}")
+
     # The evaluation workflow writes its results to the Argo volume, under the RESULTS_FOLDER
     # parameter. Each eval run gets its own results folder here, inside which the workflow makes
     # one subfolder per workflow (named by Argo, e.g. evaluate-classification-model-abc12), so
@@ -211,6 +223,9 @@ class Paths:
     argo_eval_full_results_folder: Path = Path(argo_project_output_folder, "eval-full")
     argo_eval_yuba_results_folder: Path = Path(argo_project_output_folder, "eval-yuba")
     argo_eval_full_l4_results_folder: Path = Path(argo_project_output_folder, "eval-full-l4")
+
+    def argo_eval_subset_results_folder(self, subset: int) -> Path:
+        return Path(self.argo_project_output_folder, f"eval-subset-{subset:02d}")
 
 
 paths = Paths()
