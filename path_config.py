@@ -144,7 +144,7 @@ class Paths:
     data_prep_datasets_file: Path = Path(
         argo_inputs_generated_folder, "data-prep-datasets.txt"
     )
-    # Outputs of 13_make-class-remapping-files.py: the CLASS_REMAPPING_FILE for the training and
+    # Outputs of 13_make-class-remapping-files.py: the class remapping files for the training and
     # evaluation workflows, one per class level. Each maps the species_codes kept (those primary at
     # l2, the level 12 balances the split on) to their lumped class at that level; species left out
     # are dropped by those workflows. Both files keep the same species, so l2 and l4 models are

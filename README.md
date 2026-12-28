@@ -26,7 +26,7 @@ The training and evaluation runs are defined in two tables at the repo root, `tr
 
 ### Argo steps
 Each Argo workflow has these steps:
-- **a** (Python): takes no arguments. For every run of the workflow, copies the run's inputs into its run folder on the Argo volume, and writes the workflow parameters, with the paths as the Argo pods see them, to `argo-params.json` there. `40a` skips runs whose model isn't trained yet, so rerun it as models finish. It also skips runs that score an l2 model at l4 until the pinned evaluation workflow has a `PREDICTION_CLASS_REMAPPING_FILE` parameter. Each a step ends by printing the `argo submit` command for each run it staged.
+- **a** (Python): takes no arguments. For every run of the workflow, copies the run's inputs into its run folder on the Argo volume, and writes the workflow parameters, with the paths as the Argo pods see them, to `argo-params.json` there. `40a` skips runs whose model isn't trained yet, so rerun it as models finish. Before submitting a run that scores an l2 model at l4, confirm that the pinned evaluation workflow uses the `PREDICTION_CLASS_REMAPPING_FILE` parameter, because `40a` doesn't check. Each a step ends by printing the `argo submit` command for each run it staged.
 - **Submit** (by hand): run the `argo submit` commands the a step printed. There is no b script.
 - **c** (Python, evaluation only): copies the results from the Argo volume into the data tree, once you've checked in Argo that the run succeeded.
 

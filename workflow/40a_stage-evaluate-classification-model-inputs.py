@@ -16,8 +16,9 @@ running.
 
 A run can score a model at coarser classes than it predicts (an l2 model at l4). The model's predictions
 then have to be remapped as well as the reference labels, which takes the workflow parameter
-PREDICTION_CLASS_REMAPPING_FILE. Such runs are skipped until the pinned copy of the workflow in
-argo-workflow-defs/ has that parameter: without it, nearly every tree would be scored as wrong.
+PREDICTION_CLASS_REMAPPING_FILE. This script doesn't check that the workflow has that parameter, and
+Argo may not complain if it doesn't. So before submitting such a run, confirm that the pinned copy in
+argo-workflow-defs/ uses it: without it, nearly every tree would be scored as wrong.
 
 The Argo pods can't read the project data folder, and the evaluation workflow reads the model from
 the Argo volume, not from S3. So this script copies each run's inputs into its run folder on the
@@ -28,7 +29,7 @@ the run's results folder on the Argo volume and in 4_argo-outputs-model-eval/.
 
 Inputs copied to each run folder:
   - the eval DATASETS_FILE written by 14_make-train-eval-datasets-files.py
-  - the CLASS_REMAPPING_FILE for the run's class level, written by 13_make-class-remapping-files.py
+  - the class remapping file for the run's class level, written by 13_make-class-remapping-files.py
   - the trained model's weights and config, from S3
 Outputs: each run folder's inputs and parameter file. The workflow writes its results to the run's
 results folder on the Argo volume (paths.argo_eval_results_folder), under
@@ -112,14 +113,15 @@ for run_name, run_config in RUNS.items():
         check=True,
     )
 
-    # Parameter names from evaluate-classification-model.yaml in ofo-argo (origin/main, 2026-12-20).
+    # Parameter names from evaluate-classification-model.yaml in ofo-argo (branch
+    # dy/label-suffix-and-prediction-remap, 2026-12-28).
     # RESULTS_FOLDER is set so that this project's results are kept apart from other projects' (the
     # workflow's default is shared).
     # TODO: check them against the pinned copy once it is in argo-workflow-defs/, and decide on the
     # parameters left at their defaults (e.g. MISSION_TYPE, FILTER_DEAD_TREES).
     params = {
         "DATASETS_FILE": datasets_file_pod,
-        "CLASS_REMAPPING_FILE": remapping_file_pod,
+        "REFERENCE_CLASS_REMAPPING_FILE": remapping_file_pod,
         "MODEL_PATH": to_pod_path(model_folder / weights[0]),
         "MODEL_CONFIG_PATH": to_pod_path(model_folder / configs[0]),
         "RESULTS_FOLDER": to_pod_path(paths.argo_eval_results_folder(run_name)),

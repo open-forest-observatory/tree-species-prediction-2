@@ -1,6 +1,7 @@
 """
-Make the CLASS_REMAPPING_FILEs for the training (step 30) and evaluation (step 40) workflows, one
-for each class level the models are trained at (l2 and l4).
+Make the class remapping files for the training (step 30) and evaluation (step 40) workflows, one
+for each class level the models are trained at (l2 and l4). They are passed as CLASS_REMAPPING_FILE
+to training, and as REFERENCE_CLASS_REMAPPING_FILE to evaluation.
 
 Each file is a JSON object mapping an original species_code to the lumped class the model is
 trained to predict. Both workflows drop trees whose species_code is not a key.
