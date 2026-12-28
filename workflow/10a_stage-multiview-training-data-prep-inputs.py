@@ -26,6 +26,7 @@ from utils.argo_utils import (
     submit_command,
     write_params_file,
 )
+
 from path_config import paths
 
 run_folder = paths.argo_data_prep_run_folder
