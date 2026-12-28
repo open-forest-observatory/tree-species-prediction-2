@@ -30,7 +30,7 @@ N_NOISY_LABELS_VERSIONS = 5
 class Paths:
     # ===== Run tables =====
     # The training and evaluation runs, maintained by hand in this repo. The columns are described in
-    # workflow/run_tables.py, which loads them.
+    # workflow/utils/run_tables.py, which loads them.
     train_runs_file: Path = Path(REPO_ROOT, "train-runs.csv")
     eval_runs_file: Path = Path(REPO_ROOT, "eval-runs.csv")
 
@@ -207,8 +207,6 @@ class Paths:
     # run folder under argo_input_host_folder before the run is submitted. Inside the pods, the same
     # folder is at argo_input_pod_folder, so workflow parameters must use that path (get it with
     # to_pod_path()).
-    # The b steps (10b, 30b, 40b) are shell scripts that hardcode the run folders' location, so if
-    # you change it here, change it there too.
     argo_input_host_folder: Path = Path("/ofo-share/argo-data/argo-input")
     argo_input_pod_folder: Path = Path("/data/argo-input")
     argo_project_input_folder: Path = Path(argo_input_host_folder, "species-prediction-2")

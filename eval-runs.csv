@@ -1,4 +1,4 @@
-eval_run,train_run,eval_datasets,class_level
+eval_run,train_run,eval_datasets,eval_class_level
 full,full,full,l2
 yuba,yuba,yuba,l2
 full-l4,full-l4,full,l4

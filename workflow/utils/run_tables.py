@@ -3,20 +3,20 @@ Load the tables that define the training and evaluation runs: train-runs.csv and
 the repo root. To add, remove or change a run, edit those files. Used by 30a, 40a and 40c.
 
 train-runs.csv, one row per model to train:
-  train_run: the run's name, passed to 30b. Its folders are named train-<run>.
+  train_run: the run's name. Its folders are named train-<run>.
   train_datasets: datasets to train on: full, yuba or subset-N
-  class_level: classes the model predicts: l2 or l4
+  train_class_level: classes the model predicts: l2 or l4
   labels: tree labels to train on: original or noisylabels-N
 
 eval-runs.csv, one row per evaluation of a trained model. A model can have several.
-  eval_run: the run's name, passed to 40b and 40c. Its folders are named eval-<run>.
+  eval_run: the run's name, passed to 40c. Its folders are named eval-<run>.
   train_run: the run in train-runs.csv whose model is evaluated
   eval_datasets: test datasets to evaluate on: full or yuba
-  class_level: classes to score at: l2 or l4. Can be coarser than the model's (an l2 model scored at
-    l4), but not finer.
+  eval_class_level: classes to score at: l2 or l4. Can be coarser than the model's (an l2 model
+    scored at l4), but not finer.
 The evaluation always uses the original labels.
 
-Imported by the scripts next to it in workflow/, like argo_utils.py.
+Imported by the scripts in workflow/ as utils.run_tables, like argo_utils.py.
 """
 
 import re
@@ -93,7 +93,7 @@ def load_train_runs():
         "train_run",
         {
             "train_datasets": TRAIN_DATASETS_FILES,
-            "class_level": CLASS_REMAPPING_FILES,
+            "train_class_level": CLASS_REMAPPING_FILES,
             "labels": LABELS_FILE_SUFFIXES,
         },
     )
@@ -102,7 +102,7 @@ def load_train_runs():
 def load_eval_runs():
     """
     Return the evaluation runs, as a dict of run name to its columns in eval-runs.csv, plus
-    model_class_level, the class level its model was trained at.
+    train_class_level, the class level its model was trained at.
     """
     train_runs = load_train_runs()
     runs = _load_table(
@@ -111,12 +111,12 @@ def load_eval_runs():
         {
             "train_run": train_runs,
             "eval_datasets": EVAL_DATASETS_FILES,
-            "class_level": CLASS_REMAPPING_FILES,
+            "eval_class_level": CLASS_REMAPPING_FILES,
         },
     )
     for name, run in runs.items():
-        run["model_class_level"] = train_runs[run["train_run"]]["class_level"]
-        if run["model_class_level"] == "l4" and run["class_level"] == "l2":
+        run["train_class_level"] = train_runs[run["train_run"]]["train_class_level"]
+        if run["train_class_level"] == "l4" and run["eval_class_level"] == "l2":
             raise ValueError(
                 f"{paths.eval_runs_file}: eval_run {name!r} scores an l4 model at l2, but l4 classes "
                 "can't be split into l2 classes"

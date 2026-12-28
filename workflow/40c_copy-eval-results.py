@@ -1,10 +1,10 @@
 """
-Step 40c: copy the results of one evaluation workflow run (submitted by step 40b) from the Argo
+Step 40c: copy the results of one evaluation workflow run (staged by step 40a) from the Argo
 volume to the project data folder.
 
 Usage: python 40c_copy-eval-results.py <run> <workflow name>
-  <run>: a run in eval-runs.csv, as passed to 40b
-  <workflow name>: the name Argo gave the workflow, printed by `argo submit` in 40b (e.g.
+  <run>: a run in eval-runs.csv
+  <workflow name>: the name Argo gave the workflow, printed by `argo submit` (e.g.
     evaluate-classification-model-abc12)
 
 Run it by hand once you've checked in Argo that the workflow succeeded: this script doesn't check
@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 from path_config import paths
-from run_tables import load_eval_runs
+from utils.run_tables import load_eval_runs
 
 parser = argparse.ArgumentParser(description="Copy an evaluation run's results from Argo.")
 parser.add_argument("run", choices=load_eval_runs())
