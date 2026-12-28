@@ -47,8 +47,9 @@ from utils.argo_utils import (
     submit_command,
     write_params_file,
 )
-from path_config import paths, to_pod_path
 from utils.run_tables import CLASS_REMAPPING_FILES, EVAL_DATASETS_FILES, load_eval_runs
+
+from path_config import paths, to_pod_path
 
 RUNS = load_eval_runs()
 
