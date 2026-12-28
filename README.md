@@ -19,12 +19,12 @@ Other tools that must be configured, not installed by pip:
 - the `argo` CLI and access to the Argo cluster (`10b`, `30b`, `40b`)
 - R (`90`). TODO: list the packages and any API keys it needs once `90_PLACEHOLDER_make-plot-map.R` is rewritten.
 
-To change a path, edit it in `path_config.py`. The paths in the data tree are built from `data_root_folder`, so changing it moves them all.
+To change a path, edit it in `path_config.py`. The paths in the data tree are built from `data_root_folder`, so changing it moves them all. The exception is the location of the Argo run folders, which the b scripts also hardcode.
 
 ### Argo steps
-Each Argo workflow run is split into steps:
-- **a** (Python): copies the run's inputs into its run folder on the Argo volume, and writes the workflow parameters, with the paths as the Argo pods see them, to `argo-params.json` there. It prints the b command to run next.
-- **b** (shell): submits the workflow with `argo submit --parameter-file`. It takes the path of that parameter file.
+Each Argo workflow is split into steps:
+- **a** (Python): takes no arguments. For every run of the workflow, copies the run's inputs into its run folder on the Argo volume, and writes the workflow parameters, with the paths as the Argo pods see them, to `argo-params.json` there. `40a` skips runs whose model isn't trained yet, so rerun it as models finish.
+- **b** (shell): submits one run with `argo submit --parameter-file`. `30b` and `40b` take the run's name (e.g. `30b_ARGO_submit-train-classification-model.sh subset-1`); `10b` has only one run, so it takes no arguments.
 - **c** (Python, evaluation only): copies the results from the Argo volume into the data tree, once you've checked in Argo that the run succeeded.
 
 The a and c steps share the helpers in `workflow/argo_utils.py`. They import it without any install, because Python looks for imports in the folder of the script being run.

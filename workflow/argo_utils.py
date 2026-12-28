@@ -1,9 +1,10 @@
 """
-Helpers for the steps that prepare an Argo workflow run (10a, 30a, 40a).
+Helpers for the steps that prepare Argo workflow runs (10a, 30a, 40a).
 
 Each of those steps copies its inputs into the run's folder on the Argo volume with stage_inputs(),
 then writes the workflow parameters to a parameter file in that folder with write_params_file().
-The matching b step (e.g. 40b) submits the workflow with that file.
+The matching b step (e.g. 40b) submits the workflow with that file. The b steps are shell scripts, so
+they hardcode the parameter file's location and name.
 
 Imported by the scripts next to it in workflow/: Python puts a script's own folder on the import
 path, so this needs no install.
@@ -25,7 +26,8 @@ def stage_inputs(run_folder, files):
     Copy input files into an Argo run folder.
 
     Every file is checked before any is copied, so a missing one (e.g. a model file still named
-    PLACEHOLDER_<name>) leaves the run folder untouched.
+    PLACEHOLDER_<name>) leaves the run folder untouched. The run's old parameter file is deleted, so
+    the b step can't submit the run until write_params_file() has written a new one.
 
     Args:
         run_folder: the run's folder on the Argo volume (under paths.argo_input_host_folder)
@@ -40,6 +42,7 @@ def stage_inputs(run_folder, files):
 
     run_folder = Path(run_folder)
     run_folder.mkdir(parents=True, exist_ok=True)
+    Path(run_folder, PARAMS_FILE_NAME).unlink(missing_ok=True)
     pod_paths = {}
     for f in files:
         f = Path(f)
@@ -57,26 +60,15 @@ def s3_path(rclone_path):
     return rclone_path.split(":", 1)[1]
 
 
-def write_params_file(run_folder, params, submit_script):
+def write_params_file(run_folder, params):
     """
-    Write the workflow parameters to the run folder, for `argo submit --parameter-file`, and print
-    the command for the next step.
+    Write the workflow parameters to the run folder, for `argo submit --parameter-file`.
 
     Args:
         run_folder: the run's folder on the Argo volume
         params: dict of workflow parameter name to value. Paths must be as the pods see them.
-        submit_script: file name of the b step that submits the workflow, in workflow/
-
-    Returns:
-        path of the parameter file
     """
     params = {name: str(value) for name, value in params.items()}
     params_file = Path(run_folder, PARAMS_FILE_NAME)
     params_file.write_text(json.dumps(params, indent=2) + "\n")
-
-    print(f"\nWorkflow parameters written to {params_file}:")
-    width = max(len(name) for name in params)
-    for name, value in params.items():
-        print(f"  {name:<{width}}  {value}")
-    print(f"\nNext, submit the workflow with:\n  {Path(__file__).parent / submit_script} {params_file}")
-    return params_file
+    print(f"Wrote the workflow parameters to {params_file}")

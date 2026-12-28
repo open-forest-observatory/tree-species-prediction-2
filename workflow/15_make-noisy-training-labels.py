@@ -26,10 +26,9 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-from path_config import paths
+from path_config import N_NOISY_LABELS_VERSIONS, paths
 
 prop_to_perturb = 0.1
-num_noisy_versions = 5  # Files made per dataset, with suffixes _noisylabels-1 to _noisylabels-5
 random_seed = 42
 
 
@@ -209,14 +208,14 @@ if __name__ == "__main__":
         dataset_id = Path(gpkg).parent.name
         trees = download_gpkg(gpkg)
 
-        for noisy_labels_version in range(1, num_noisy_versions + 1):
+        for noisy_labels_version in range(1, N_NOISY_LABELS_VERSIONS + 1):
             # Each version starts from the original labels, with its own generator
             rng = make_rng(dataset_id, noisy_labels_version)
             noisy_trees, changes = make_noisy_labels(trees, focal_species, prop_to_perturb, rng)
 
             # Upload with the noisylabels suffix, and the list of changes next to it
             noisy_gpkg = gpkg.replace(
-                "_matched-trees.gpkg", f"_matched-trees_noisylabels-{noisy_labels_version}.gpkg"
+                "_matched-trees.gpkg", paths.noisy_labels_file_suffix(noisy_labels_version)
             )
             upload_table(noisy_trees, noisy_gpkg)
             upload_table(changes, noisy_gpkg.replace(".gpkg", "_changes.csv"))
