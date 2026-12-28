@@ -23,20 +23,6 @@ PARAMS_FILE_NAME = "argo-params.json"
 WORKFLOW_DEFS_FOLDER = REPO_ROOT / "argo-workflow-defs"
 
 
-def workflow_uses_param(workflow_file_name, param):
-    """
-    Whether the pinned copy of a workflow uses a parameter. False if there is no pinned copy yet.
-
-    Argo may not complain about a parameter that a workflow doesn't have, so a run whose results
-    would be wrong without it has to be held back by the a step.
-    """
-    workflow_file = WORKFLOW_DEFS_FOLDER / workflow_file_name
-    return (
-        workflow_file.is_file()
-        and f"{{{{workflow.parameters.{param}}}}}" in workflow_file.read_text()
-    )
-
-
 def prepare_run_folder(run_folder):
     """
     Create an Argo run folder if needed, and delete its old parameter file, so that the run can't be
