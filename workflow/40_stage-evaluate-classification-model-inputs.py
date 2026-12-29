@@ -132,12 +132,13 @@ for run_name, run_config in RUNS.items():
     # RESULTS_FOLDER is set so that this project's results are kept apart from other projects' (the
     # workflow's default is shared).
     # TODO: check them against the pinned copy once it is in argo-workflow-defs/, and decide on the
-    # parameters left at their defaults (e.g. MISSION_TYPE, FILTER_DEAD_TREES).
+    # parameters left at their defaults (e.g. FILTER_DEAD_TREES).
     params = {
         "DATASETS_FILE": datasets_file_pod,
         "REFERENCE_CLASS_REMAPPING_FILE": reference_remapping_file_pod,
         "MODEL_PATH": to_pod_path(model_folder / weights[0]),
         "MODEL_CONFIG_PATH": to_pod_path(model_folder / configs[0]),
+        "MISSION_TYPE": run_config["eval_mission_type"],
         "RESULTS_FOLDER": to_pod_path(paths.argo_eval_results_folder(run_name)),
     }
     if remap_predictions:

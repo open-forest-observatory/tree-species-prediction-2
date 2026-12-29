@@ -71,6 +71,7 @@ for run_name, run_config in RUNS.items():
                 f"{s3_path(paths.trained_models_remote_folder)}/{run_folder.name}"
             ),
             "MATCHED_TREES_FILE_SUFFIX": labels_file_suffix,
+            "MISSION_TYPE": run_config["train_mission_type"],
         },
     )
     staged.append(run_name)

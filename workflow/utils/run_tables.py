@@ -7,6 +7,7 @@ train-runs.csv, one row per model to train:
   train_datasets: datasets to train on: full, yuba or subset-N
   train_class_level: classes the model predicts: l2 or l4
   labels: tree labels to train on: original or noisylabels-N
+  train_mission_type: drone images to train on: all (nadir and oblique), nadir or oblique
 
 eval-runs.csv, one row per evaluation of a trained model. A model can have several.
   eval_run: the run's name, passed to 41. Its folders are named eval-<run>.
@@ -14,6 +15,8 @@ eval-runs.csv, one row per evaluation of a trained model. A model can have sever
   eval_datasets: test datasets to evaluate on: full or yuba
   eval_class_level: classes to score at: l2 or l4. Can be coarser than the model's (an l2 model
     scored at l4), but not finer.
+  eval_mission_type: drone images to predict from: all, nadir or oblique. Can differ from the images
+    the model was trained on.
 The evaluation always uses the original labels.
 
 Imported by the scripts in workflow/ as utils.run_tables, like argo_utils.py.
@@ -53,6 +56,10 @@ LABELS_FILE_SUFFIXES = {
         for i in range(1, N_NOISY_LABELS_VERSIONS + 1)
     },
 }
+
+# Which images of each nadir/oblique mission pair to use. These are the values the workflows'
+# MISSION_TYPE parameter accepts.
+MISSION_TYPES = ("all", "nadir", "oblique")
 
 
 def _load_table(path, name_column, allowed):
@@ -101,6 +108,7 @@ def load_train_runs():
             "train_datasets": TRAIN_DATASETS_FILES,
             "train_class_level": REFERENCE_REMAPPING_FILES,
             "labels": LABELS_FILE_SUFFIXES,
+            "train_mission_type": MISSION_TYPES,
         },
     )
 
@@ -118,6 +126,7 @@ def load_eval_runs():
             "train_run": train_runs,
             "eval_datasets": EVAL_DATASETS_FILES,
             "eval_class_level": REFERENCE_REMAPPING_FILES,
+            "eval_mission_type": MISSION_TYPES,
         },
     )
     for name, run in runs.items():
