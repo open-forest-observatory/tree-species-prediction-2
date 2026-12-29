@@ -10,7 +10,7 @@ train-runs.csv, one row per model to train:
   train_mission_type: drone images to train on: all (nadir and oblique), nadir or oblique
 
 eval-runs.csv, one row per evaluation of a trained model. A model can have several.
-  eval_run: the run's name, passed to 41. Its folders are named eval-<run>.
+  eval_run: the run's name. Its folders are named eval-<run>.
   train_run: the run in train-runs.csv whose model is evaluated
   eval_datasets: test datasets to evaluate on: full or yuba
   eval_class_level: classes to score at: l2 or l4. Can be coarser than the model's (an l2 model
