@@ -64,10 +64,10 @@ RUNS = load_eval_runs()
 
 WORKFLOW_FILE_NAME = "evaluate-classification-model.yaml"
 
-MODEL_FILTERS = ["--include", "*.pth", "--include", "*.py"]
+MODEL_FILTERS = ["--include", "/best_*.pth", "--include", "/*.py"]
 
 def list_model_files(model_remote_folder):
-    """List the .pth and .py files in a model's S3 folder. Empty if the folder doesn't exist."""
+    """List the files in a model's S3 folder that MODEL_FILTERS selects. Empty if the folder doesn't exist."""
     result = subprocess.run(
         ["rclone", "lsf", "--recursive", "--files-only", model_remote_folder, *MODEL_FILTERS],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -100,10 +100,7 @@ for run_name, run_config in RUNS.items():
         prediction_remapping_file_pod = stage_input(prediction_remapping_file, run_folder)
 
     # The workflow takes one weights file and one config file, so the model's S3 folder must hold
-    # exactly one of each.
-    # TODO: once the layout of the training workflow's S3 output is known, include only the
-    # checkpoint that is evaluated (e.g. best_*.pth) in MODEL_FILTERS rather than every .pth, if it
-    # holds one per epoch.
+    # exactly one of each, among the files MODEL_FILTERS selects.
     model_remote_folder = f"{paths.trained_models_remote_folder}/train-{run_config['train_run']}"
     model_files = list_model_files(model_remote_folder)
     weights = [f for f in model_files if f.endswith(".pth")]
@@ -113,8 +110,8 @@ for run_name, run_config in RUNS.items():
         continue
     if len(weights) != 1 or len(configs) != 1:
         skipped[run_name] = (
-            f"expected one .pth and one .py in {model_remote_folder}, found {len(weights)} and "
-            f"{len(configs)} (see the TODO in this script)"
+            f"expected one best_*.pth and one .py at the top of {model_remote_folder}, found "
+            f"{len(weights)} and {len(configs)}"
         )
         continue
 
