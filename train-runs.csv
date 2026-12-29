@@ -1,0 +1,16 @@
+train_run,train_datasets,train_class_level,labels,train_mission_type
+full,full,l2,original,all
+yuba,yuba,l2,original,all
+full-l4,full,l4,original,all
+subset-1,subset-1,l2,original,all
+subset-2,subset-2,l2,original,all
+subset-3,subset-3,l2,original,all
+subset-4,subset-4,l2,original,all
+subset-5,subset-5,l2,original,all
+noisylabels-1,full,l2,noisylabels-1,all
+noisylabels-2,full,l2,noisylabels-2,all
+noisylabels-3,full,l2,noisylabels-3,all
+noisylabels-4,full,l2,noisylabels-4,all
+noisylabels-5,full,l2,noisylabels-5,all
+nadir,full,l2,original,nadir
+oblique,full,l2,original,oblique

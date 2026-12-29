@@ -27,3 +27,10 @@ dependencies = [
 # Only path_config.py is importable. Listing it explicitly also stops setuptools from treating the
 # workflow/ and inputs/ folders as packages.
 py-modules = ["path_config"]
+
+[tool.pyrefly]
+# Where the editor's type checker (Pyrefly, in Positron) looks for imports. Python itself finds
+# workflow/utils because it searches the folder of the script being run; Pyrefly has to be told.
+search-path = [".", "workflow"]
+# The light checking the editor uses when there is no config here; the default is stricter
+preset = "basic"
