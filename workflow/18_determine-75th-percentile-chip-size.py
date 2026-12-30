@@ -377,6 +377,7 @@ def summarize(chips, group_col, groups, input_size):
 
 
 def report(chips):
+    # Perecentile computation happens here
     train_chips = chips[chips["split"] == "train"]
     if len(train_chips) == 0:
         raise ValueError("No training chips found")
