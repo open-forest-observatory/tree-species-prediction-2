@@ -248,7 +248,8 @@ def read_chip_sizes(datasets, trees):
     missing = sorted(set(datasets["dataset"]) - set(zips["dataset"]))
     if missing:
         print(f"WARNING: {len(missing)} dataset(s) have no chip zips on S3: {missing}")
-    # Largest first, so that the last zips to finish are small
+    # Start the largest zips first. The zips are read in parallel, so if a large one started last, the
+    # other workers would finish and sit idle while it was still being read. This would make the run longer.
     zips = zips[zips["dataset"].isin(datasets["dataset"])].sort_values("size", ascending=False)
     tree_ids = trees.groupby("dataset")["tree_id"].agg(set).to_dict()
 
